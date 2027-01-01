@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { compileExpression } from '@/math/expression-parser';
 import { chi2PDF, fPDF, normalPDF, tPDF } from '@/math/core/special';
 import { formatNumber } from '@/math/core/numeric';
@@ -20,11 +20,27 @@ interface ChartProps {
 }
 
 export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
+  const [hoverX, setHoverX] = useState<number | null>(null);
   const W = 600;
   const H = height;
   const P = { top: 20, right: 20, bottom: 32, left: 48 };
   const iw = W - P.left - P.right;
   const ih = H - P.top - P.bottom;
+
+  const hoverInfo = useMemo(() => {
+    if (hoverX === null || plot.type !== 'function') return null;
+    const p = plot.payload as Record<string, any>;
+    const f1 = p.expr ? compileSafe(p.expr) : null;
+    if (!f1) return null;
+    const y1 = f1(hoverX);
+    const f2 = p.expr2 ? compileSafe(p.expr2) : null;
+    const y2 = f2 ? f2(hoverX) : null;
+    return {
+      x: hoverX,
+      y1: Number.isFinite(y1) ? y1 : null,
+      y2: y2 !== null && Number.isFinite(y2) ? y2 : null,
+    };
+  }, [hoverX, plot]);
 
   const content = useMemo(() => {
     const p = plot.payload as Record<string, any>;
@@ -405,7 +421,7 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
           {coords.map((pt, i) => (
             <g key={i}>
               <circle cx={pt.x} cy={pt.y} r="16" fill={path.includes(i) ? 'var(--primary)' : 'var(--bg-elevated)'} stroke="var(--primary)" strokeWidth="2" />
-              <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill={path.includes(i) ? '#ffffff' : 'var(--fg)'}>{i}</text>
+              <text x={pt.x} y={pt.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill={path.includes(i) ? 'var(--bg)' : 'var(--fg)'}>{i}</text>
             </g>
           ))}
         </>
@@ -497,10 +513,15 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
         <>
           {cells.map(({ i, j, v }) => {
             const t = Number.isFinite(v) ? (v - vMin) / span : 0;
-            const hue = 220 - t * 185;
-            return <rect key={`${i}-${j}`} x={P.left + i * cw} y={P.top + j * ch} width={cw + 0.5} height={ch + 0.5} fill={`hsl(${hue}, 78%, 55%)`} opacity="0.88" />;
+            // Restrained botanical-green -> warm paper -> copper diverging ramp
+            const hue = 158 - t * 130;
+            const sat = 30 + Math.abs(t - 0.5) * 32;
+            const light = 30 + (1 - Math.abs(t - 0.5) * 1.4) * 38;
+            return <rect key={`${i}-${j}`} x={P.left + i * cw} y={P.top + j * ch} width={cw + 0.5} height={ch + 0.5} fill={`hsl(${hue}, ${sat}%, ${light}%)`} opacity="0.92" />;
           })}
           <rect x={P.left} y={P.top} width={iw} height={ih} fill="none" stroke="var(--graph-axis)" strokeWidth="1" />
+          <text x={P.left} y={P.top + ih + 16} fontSize="10" fill="var(--fg-subtle)">min ≈ {formatNumber(vMin, 2)}</text>
+          <text x={P.left + iw} y={P.top + ih + 16} textAnchor="end" fontSize="10" fill="var(--fg-subtle)">max ≈ {formatNumber(vMax, 2)}</text>
         </>
       );
     }
@@ -508,21 +529,62 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
     return null;
   }, [plot, H, iw, ih]);
 
+  const handlePointerMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (plot.type !== 'function') return;
+    const p = plot.payload as Record<string, any>;
+    if (!p.expr) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const xSvg = ((e.clientX - rect.left) / rect.width) * W;
+    if (xSvg < P.left || xSvg > P.left + iw) {
+      setHoverX(null);
+      return;
+    }
+    const xMin = Number.isFinite(p.xMin) ? p.xMin : -5;
+    const xMax = Number.isFinite(p.xMax) ? p.xMax : 5;
+    const xVal = xMin + ((xSvg - P.left) / iw) * (xMax - xMin);
+    setHoverX(xVal);
+  };
+
+  const pMeta = plot.payload as Record<string, any>;
+  const hasSecondCurve = plot.type === 'function' && Boolean(pMeta.expr2);
+  const hasExactCurve = plot.type === 'field' && Boolean(pMeta.exactExpr);
+
   return (
     <figure className="surface-subtle p-3">
-      {plot.title && (
-        <figcaption className="text-xs font-semibold mb-2" style={{ color: 'var(--fg-muted)' }}>
-          {plot.title}
+      {(plot.title || hoverInfo) && (
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2" style={{ color: 'var(--fg-muted)' }}>
+          <span className="font-semibold">{plot.title}</span>
+          {hoverInfo && (
+            <span className="font-mono-num text-[11px]" style={{ color: 'var(--fg)' }}>
+              x={formatNumber(hoverInfo.x, 3)}
+              {hoverInfo.y1 !== null ? `, f=${formatNumber(hoverInfo.y1, 4)}` : ''}
+              {hoverInfo.y2 !== null ? `, g=${formatNumber(hoverInfo.y2, 4)}` : ''}
+            </span>
+          )}
         </figcaption>
       )}
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full h-auto block select-none"
+        className={`w-full h-auto block select-none ${plot.type === 'function' && pMeta.expr ? 'cursor-crosshair' : ''}`}
         role="img"
         aria-label={plot.title || 'Mathematical visualization'}
+        onMouseMove={handlePointerMove}
+        onMouseLeave={() => setHoverX(null)}
       >
         {content}
       </svg>
+      {(hasSecondCurve || hasExactCurve) && (
+        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono-num mt-1.5 pt-1.5 border-t border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-4 h-0.5" style={{ backgroundColor: 'var(--graph-line-1)' }} />
+            {hasExactCurve ? 'Numerical trajectory' : 'f(x)'}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-4 border-t-2 border-dashed" style={{ borderColor: 'var(--graph-line-2)' }} />
+            {hasExactCurve ? 'Exact solution' : 'g(x) / comparison'}
+          </span>
+        </div>
+      )}
     </figure>
   );
 };
