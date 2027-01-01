@@ -513,11 +513,11 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
         <>
           {cells.map(({ i, j, v }) => {
             const t = Number.isFinite(v) ? (v - vMin) / span : 0;
-            // Restrained botanical-green -> warm paper -> copper diverging ramp
-            const hue = 158 - t * 130;
-            const sat = 30 + Math.abs(t - 0.5) * 32;
-            const light = 30 + (1 - Math.abs(t - 0.5) * 1.4) * 38;
-            return <rect key={`${i}-${j}`} x={P.left + i * cw} y={P.top + j * ch} width={cw + 0.5} height={ch + 0.5} fill={`hsl(${hue}, ${sat}%, ${light}%)`} opacity="0.92" />;
+            // Restrained blue -> neutral -> copper diverging ramp
+            const hue = 220 - t * 195;
+            const sat = 28 + Math.abs(t - 0.5) * 34;
+            const light = 36 + (1 - Math.abs(t - 0.5) * 1.3) * 34;
+            return <rect key={`${i}-${j}`} x={P.left + i * cw} y={P.top + j * ch} width={cw + 0.5} height={ch + 0.5} fill={`hsl(${hue}, ${sat}%, ${light}%)`} opacity="0.9" />;
           })}
           <rect x={P.left} y={P.top} width={iw} height={ih} fill="none" stroke="var(--graph-axis)" strokeWidth="1" />
           <text x={P.left} y={P.top + ih + 16} fontSize="10" fill="var(--fg-subtle)">min ≈ {formatNumber(vMin, 2)}</text>
@@ -550,15 +550,15 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
   const hasExactCurve = plot.type === 'field' && Boolean(pMeta.exactExpr);
 
   return (
-    <figure className="surface-subtle p-3">
+    <figure className="border border-[var(--border)] bg-[var(--bg-elevated)] rounded-[10px] p-4">
       {(plot.title || hoverInfo) && (
-        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2" style={{ color: 'var(--fg-muted)' }}>
-          <span className="font-semibold">{plot.title}</span>
+        <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[13px] mb-2.5" style={{ color: 'var(--fg-muted)' }}>
+          <span className="font-medium text-[var(--fg)]">{plot.title}</span>
           {hoverInfo && (
-            <span className="font-mono-num text-[11px]" style={{ color: 'var(--fg)' }}>
-              x={formatNumber(hoverInfo.x, 3)}
-              {hoverInfo.y1 !== null ? `, f=${formatNumber(hoverInfo.y1, 4)}` : ''}
-              {hoverInfo.y2 !== null ? `, g=${formatNumber(hoverInfo.y2, 4)}` : ''}
+            <span className="font-mono-num text-xs" style={{ color: 'var(--fg-muted)' }}>
+              x = {formatNumber(hoverInfo.x, 3)}
+              {hoverInfo.y1 !== null ? `, f = ${formatNumber(hoverInfo.y1, 4)}` : ''}
+              {hoverInfo.y2 !== null ? `, g = ${formatNumber(hoverInfo.y2, 4)}` : ''}
             </span>
           )}
         </figcaption>
@@ -574,7 +574,7 @@ export const MathChart: React.FC<ChartProps> = ({ plot, height = 270 }) => {
         {content}
       </svg>
       {(hasSecondCurve || hasExactCurve) && (
-        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono-num mt-1.5 pt-1.5 border-t border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
+        <div className="flex flex-wrap items-center gap-4 text-xs mt-2 pt-2 border-t border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block w-4 h-0.5" style={{ backgroundColor: 'var(--graph-line-1)' }} />
             {hasExactCurve ? 'Numerical trajectory' : 'f(x)'}

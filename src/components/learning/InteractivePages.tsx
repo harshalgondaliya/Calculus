@@ -147,59 +147,59 @@ export const FormulaLibraryClient: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <div className="flex flex-col sm:flex-row gap-3 no-print">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search formulas (e.g., Bayes, Simpson, Taylor, entropy)..."
-          className="field-input flex-1"
+          placeholder="Search formulas (e.g. Bayes, Simpson, Taylor, entropy)..."
+          className="field-input flex-1 min-w-0"
         />
-        <select value={mod} onChange={(e) => setMod(e.target.value)} className="field-input sm:w-60">
-          <option value="all">All Modules ({FORMULAS.length})</option>
+        <select value={mod} onChange={(e) => setMod(e.target.value)} className="field-input sm:w-56 shrink-0">
+          <option value="all">All subjects ({FORMULAS.length})</option>
           {MODULES.filter((m) => FORMULAS.some((f) => f.moduleId === m.id)).map((m) => (
             <option key={m.id} value={m.id}>{m.shortName}</option>
           ))}
         </select>
-        <button type="button" onClick={() => window.print()} className="btn-secondary shrink-0">
-          <Printer size={15} /> Print Sheet
+        <button type="button" onClick={() => window.print()} className="btn-secondary min-h-[44px] shrink-0">
+          <Printer size={15} /> Print
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2 border-t border-[var(--border)]">
         {filtered.map((f) => (
-          <article key={f.id} id={f.id} className="surface-card p-5 flex flex-col gap-3">
-            <div className="flex items-start justify-between gap-2">
+          <article key={f.id} id={f.id} className="py-5 border-b border-[var(--border)] flex flex-col gap-2.5">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold">{f.title}</h2>
-                <p className="text-xs" style={{ color: 'var(--fg-subtle)' }}>
-                  {MODULES.find((m) => m.id === f.moduleId)?.shortName} • Condition: {f.conditions}
+                <h2 className="text-base font-semibold leading-snug">{f.title}</h2>
+                <p className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
+                  {MODULES.find((m) => m.id === f.moduleId)?.shortName} · Condition: {f.conditions}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => copyLatex(f.id, f.latex)}
-                className="btn-secondary !px-2 !py-1 text-xs no-print shrink-0"
+                className="btn-ghost text-xs no-print shrink-0"
               >
-                <Copy size={12} /> {copiedId === f.id ? 'Copied' : 'LaTeX'}
+                <Copy size={13} /> {copiedId === f.id ? 'Copied' : 'Copy LaTeX'}
               </button>
             </div>
-            <div className="surface-subtle p-3 overflow-x-auto">
+            <div className="py-1 overflow-x-auto">
               <KaTeX latex={f.latex} display />
             </div>
-            <div className="flex items-center justify-between gap-2 text-sm mt-auto">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
               <span style={{ color: 'var(--fg-muted)' }}>{f.meaning}</span>
               {f.calculatorSlug && (
-                <a href={withBase(`/calculators/${f.calculatorSlug}/`)} className="text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap no-print">
-                  Open tool →
+                <a href={withBase(`/calculators/${f.calculatorSlug}/`)} className="text-[13px] font-medium text-[var(--primary)] hover:underline whitespace-nowrap no-print">
+                  Open calculator
                 </a>
               )}
             </div>
             {(f.example || f.mistake) && (
-              <div className="pt-2 border-t border-[var(--border)] space-y-1 text-xs" style={{ color: 'var(--fg-subtle)' }}>
-                {f.example && <p><strong>Example:</strong> {f.example}</p>}
-                {f.mistake && <p><strong>Watch out:</strong> {f.mistake}</p>}
+              <div className="space-y-0.5 text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
+                {f.example && <p><span className="font-medium" style={{ color: 'var(--fg-muted)' }}>Example:</span> {f.example}</p>}
+                {f.mistake && <p><span className="font-medium" style={{ color: 'var(--fg-muted)' }}>Watch out:</span> {f.mistake}</p>}
               </div>
             )}
           </article>
@@ -307,11 +307,11 @@ export const PracticeEngineClient: React.FC = () => {
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <div className="flex flex-wrap gap-2.5 items-center">
+      <div className="flex flex-wrap gap-3 items-center">
         <select
           value={topic}
           onChange={(e) => { setTopic(e.target.value); setIdx(0); resetQuestionState(); }}
-          className="field-input !w-auto text-sm"
+          className="field-input w-auto text-sm"
           aria-label="Filter by subject"
         >
           <option value="all">All subjects ({PRACTICE_QUESTIONS.length})</option>
@@ -322,7 +322,7 @@ export const PracticeEngineClient: React.FC = () => {
         <select
           value={diff}
           onChange={(e) => { setDiff(e.target.value); setIdx(0); resetQuestionState(); }}
-          className="field-input !w-auto text-sm"
+          className="field-input w-auto text-sm"
           aria-label="Filter by difficulty"
         >
           <option value="all">All difficulties</option>
@@ -496,39 +496,39 @@ export const ProgressDashboardClient: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="surface-card p-5">
-          <div className="text-xs font-semibold uppercase" style={{ color: 'var(--fg-subtle)' }}>Practice Accuracy</div>
-          <div className="text-2xl font-bold mt-1 font-mono-num">
+    <div className="space-y-8">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-6 border-b border-[var(--border)]">
+        <div>
+          <div className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>Practice accuracy</div>
+          <div className="text-2xl font-semibold mt-1 font-mono-num">
             {practice.attempted ? `${Math.round((practice.correct / practice.attempted) * 100)}%` : '—'}
           </div>
-          <div className="text-xs mt-1" style={{ color: 'var(--fg-muted)' }}>{practice.correct} correct of {practice.attempted} attempted</div>
+          <div className="text-[13px] mt-0.5" style={{ color: 'var(--fg-muted)' }}>{practice.correct} correct of {practice.attempted} attempted</div>
         </div>
-        <div className="surface-card p-5">
-          <div className="text-xs font-semibold uppercase" style={{ color: 'var(--fg-subtle)' }}>Favorites</div>
-          <div className="text-2xl font-bold mt-1 font-mono-num">{favs.length}</div>
-          <div className="text-xs mt-1" style={{ color: 'var(--fg-muted)' }}>Saved locally in your browser</div>
+        <div>
+          <div className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>Saved tools</div>
+          <div className="text-2xl font-semibold mt-1 font-mono-num">{favs.length}</div>
+          <div className="text-[13px] mt-0.5" style={{ color: 'var(--fg-muted)' }}>Stored locally in this browser</div>
         </div>
-        <div className="surface-card p-5">
-          <div className="text-xs font-semibold uppercase" style={{ color: 'var(--fg-subtle)' }}>Recent Tools</div>
-          <div className="text-2xl font-bold mt-1 font-mono-num">{recents.length}</div>
-          <div className="text-xs mt-1" style={{ color: 'var(--fg-muted)' }}>Quick access history</div>
+        <div>
+          <div className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>Recently opened</div>
+          <div className="text-2xl font-semibold mt-1 font-mono-num">{recents.length}</div>
+          <div className="text-[13px] mt-0.5" style={{ color: 'var(--fg-muted)' }}>Quick access history</div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="surface-card p-5 space-y-3">
-          <h2 className="text-base font-bold">Favorite Calculators</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Saved calculators</h2>
           {favs.length === 0 ? (
-            <p className="text-sm" style={{ color: 'var(--fg-subtle)' }}>Click the bookmark icon on any calculator to pin it here.</p>
+            <p className="text-sm" style={{ color: 'var(--fg-subtle)' }}>Use the Save button on any calculator to pin it here.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
               {favs.map((slug) => {
                 const c = CALCULATORS.find((x) => x.slug === slug);
                 if (!c) return null;
                 return (
-                  <li key={slug}>
+                  <li key={slug} className="py-2.5">
                     <a href={withBase(`/calculators/${slug}/`)} className="text-sm font-medium text-[var(--primary)] hover:underline">
                       {c.title}
                     </a>
@@ -539,16 +539,16 @@ export const ProgressDashboardClient: React.FC = () => {
           )}
         </div>
 
-        <div className="surface-card p-5 space-y-3">
-          <h2 className="text-base font-bold">Recently Used</h2>
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Recently used</h2>
           {recents.length === 0 ? (
-            <p className="text-sm" style={{ color: 'var(--fg-subtle)' }}>Your recently opened calculators will appear here.</p>
+            <p className="text-sm" style={{ color: 'var(--fg-subtle)' }}>Calculators you open will appear here.</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
               {recents.map((r) => (
-                <li key={r.slug} className="flex items-center justify-between text-sm">
+                <li key={r.slug} className="py-2.5 flex items-center justify-between text-sm">
                   <a href={withBase(`/calculators/${r.slug}/`)} className="font-medium text-[var(--primary)] hover:underline">{r.title}</a>
-                  <span className="text-xs" style={{ color: 'var(--fg-subtle)' }}>{new Date(r.ts).toLocaleDateString()}</span>
+                  <span className="text-xs font-mono-num" style={{ color: 'var(--fg-subtle)' }}>{new Date(r.ts).toLocaleDateString()}</span>
                 </li>
               ))}
             </ul>
@@ -556,16 +556,16 @@ export const ProgressDashboardClient: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={exportData} className="btn-secondary"><Download size={15} /> Export Progress JSON</button>
+      <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[var(--border)]">
+        <button type="button" onClick={exportData} className="btn-secondary"><Download size={15} /> Export JSON</button>
         <label className="btn-secondary cursor-pointer">
-          Import Progress JSON
+          Import JSON
           <input type="file" accept="application/json,.json" onChange={handleImport} className="sr-only" />
         </label>
-        <button type="button" onClick={clearData} className="btn-secondary" style={{ color: 'var(--err)' }}><Trash2 size={15} /> Clear Local Data</button>
+        <button type="button" onClick={clearData} className="btn-ghost" style={{ color: 'var(--err)' }}><Trash2 size={15} /> Clear local data</button>
       </div>
       {importMsg && (
-        <p className="text-xs" style={{ color: 'var(--fg-muted)' }}>{importMsg}</p>
+        <p className="text-sm" style={{ color: 'var(--fg-muted)' }}>{importMsg}</p>
       )}
     </div>
   );
