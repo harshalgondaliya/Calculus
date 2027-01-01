@@ -3,10 +3,18 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-const base = process.env.ASTRO_BASE || '/Calculus';
+function normalizeBase(raw) {
+  const value = (raw || '/').trim();
+  if (!value || value === '/') return '/';
+  const withLead = value.startsWith('/') ? value : `/${value}`;
+  return withLead.endsWith('/') ? withLead.slice(0, -1) : withLead;
+}
+
+const site = (process.env.ASTRO_SITE || 'https://harshalgondaliya.github.io').replace(/\/+$/, '');
+const base = normalizeBase(process.env.ASTRO_BASE || (process.env.VERCEL ? '/' : '/Calculus'));
 
 export default defineConfig({
-  site: 'https://harshalgondaliya.github.io',
+  site,
   base,
   output: 'static',
   trailingSlash: 'always',

@@ -1,16 +1,22 @@
 {
   "name": "calculus-math-platform",
+  "description": "calculus. — Computational mathematics workbook with verified calculators, step-by-step derivations, interactive graphs, formula sheets, and exam practice.",
   "type": "module",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/build-target.mjs auto",
+    "build:pages": "node scripts/build-target.mjs pages",
+    "build:vercel": "node scripts/build-target.mjs vercel",
+    "check:dist:pages": "node scripts/check-dist.mjs /Calculus/",
+    "check:dist:vercel": "node scripts/check-dist.mjs /",
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify": "npm run typecheck && npm test && npm run build:pages && npm run check:dist:pages && npm run build:vercel && npm run check:dist:vercel"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.1",
