@@ -4,9 +4,7 @@ import {
   Bookmark,
   CheckCircle2,
   Copy,
-  Play,
   Printer,
-  RotateCcw,
   Sparkles,
   XCircle,
 } from 'lucide-react';
@@ -785,35 +783,36 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
 
   const statusMeta = result
     ? {
-        ok: { label: 'Verified result', color: 'var(--ok)', bg: 'var(--ok-soft)', icon: CheckCircle2 },
-        approximate: { label: 'Numerical approximation', color: 'var(--primary)', bg: 'var(--primary-soft)', icon: Sparkles },
-        warning: { label: 'Review warnings', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
-        undefined: { label: 'Undefined / singular', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
-        error: { label: 'Input or domain error', color: 'var(--err)', bg: 'var(--err-soft)', icon: XCircle },
+        ok: { label: 'Verified', color: 'var(--ok)', icon: CheckCircle2 },
+        approximate: { label: 'Approximate', color: 'var(--primary)', icon: Sparkles },
+        warning: { label: 'Check warnings', color: 'var(--warn)', icon: AlertTriangle },
+        undefined: { label: 'Undefined', color: 'var(--warn)', icon: AlertTriangle },
+        error: { label: 'Input error', color: 'var(--err)', icon: XCircle },
       }[result.status]
     : null;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
       {/* Input Panel */}
-      <form onSubmit={handleCalculate} className="lg:col-span-5 surface-card p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
-          <h2 className="text-base font-bold">Inputs &amp; parameters</h2>
-          <div className="flex items-center gap-1.5 no-print">
-            <button type="button" onClick={toggleFav} className="btn-secondary !p-1.5" aria-label={fav ? 'Remove from saved tools' : 'Save tool to favorites'} title={fav ? 'Saved' : 'Save tool'}>
-              <Bookmark size={14} fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? 'var(--primary)' : undefined }} />
-            </button>
-            <button type="button" onClick={handleReset} className="btn-secondary !px-2 !py-1.5 text-xs" title="Reset to preloaded example">
-              <RotateCcw size={13} /> Reset
-            </button>
-          </div>
+      <form onSubmit={handleCalculate} className="lg:col-span-5 surface-card p-5 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">Inputs</h2>
+          <button
+            type="button"
+            onClick={toggleFav}
+            className="btn-ghost px-2 text-[13px]"
+            aria-label={fav ? 'Remove from saved tools' : 'Save tool to favorites'}
+          >
+            <Bookmark size={15} fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? 'var(--primary)' : undefined }} />
+            <span>{fav ? 'Saved' : 'Save'}</span>
+          </button>
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {fields.map((f) => (
             <div key={f.key}>
               {f.type === 'checkbox' ? (
-                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm cursor-pointer min-h-[36px]">
                   <input
                     type="checkbox"
                     checked={values[f.key] === 'true'}
@@ -824,7 +823,7 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                 </label>
               ) : (
                 <>
-                  <label htmlFor={`field-${f.key}`} className="block text-xs font-medium mb-1" style={{ color: 'var(--fg-muted)' }}>
+                  <label htmlFor={`field-${f.key}`} className="block text-sm font-medium mb-1.5" style={{ color: 'var(--fg)' }}>
                     {f.label}
                   </label>
                   {f.type === 'select' ? (
@@ -842,7 +841,7 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                     <textarea
                       id={`field-${f.key}`}
                       rows={4}
-                      className="field-input font-mono-num text-sm"
+                      className="field-input"
                       value={values[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       spellCheck={false}
@@ -865,103 +864,99 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
           ))}
         </div>
 
-        <button type="submit" className="btn-primary w-full">
-          <Play size={14} /> Calculate
-        </button>
+        <div className="flex items-center gap-2.5 pt-1">
+          <button type="submit" className="btn-primary flex-1">
+            Calculate
+          </button>
+          <button type="button" onClick={handleReset} className="btn-secondary min-h-[44px]" title="Reset to example inputs">
+            Reset
+          </button>
+        </div>
 
         {calc.formulaLatex && (
-          <div className="pt-3 border-t border-[var(--border)]">
-            <div className="text-[11px] font-mono-num uppercase tracking-wider mb-1" style={{ color: 'var(--fg-subtle)' }}>
-              Formula
-            </div>
+          <div className="pt-4 border-t border-[var(--border)] space-y-1">
+            <div className="text-[13px] font-medium" style={{ color: 'var(--fg-subtle)' }}>Formula</div>
             <KaTeX latex={calc.formulaLatex} display />
           </div>
         )}
       </form>
 
-      {/* Output / Solution Panel */}
-      <div className="lg:col-span-7 space-y-5 min-w-0" aria-live="polite">
+      {/* Output / Solution Flow */}
+      <div className="lg:col-span-7 space-y-8 min-w-0" aria-live="polite">
         {result && statusMeta && (
           <>
-            <div className="surface-card p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded"
-                    style={{ color: statusMeta.color, backgroundColor: statusMeta.bg }}
-                  >
-                    <statusMeta.icon size={13} /> {statusMeta.label}
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className="text-lg font-semibold">Result</h2>
+                  <span className="inline-flex items-center gap-1 text-[13px] font-medium" style={{ color: statusMeta.color }}>
+                    <statusMeta.icon size={14} /> {statusMeta.label}
                   </span>
                   {isExample && !isDirty && (
-                    <span className="text-[11px] font-mono-num px-2 py-0.5 rounded border border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
-                      Preloaded example
+                    <span className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
+                      · Example
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 no-print">
-                  <button type="button" onClick={copySummary} className="btn-secondary !px-2.5 !py-1 text-xs">
-                    <Copy size={12} /> {copied ? 'Copied' : 'Copy'}
+                <div className="flex items-center gap-1 no-print">
+                  <button type="button" onClick={copySummary} className="btn-ghost text-[13px]">
+                    <Copy size={14} /> {copied ? 'Copied' : 'Copy'}
                   </button>
-                  <button type="button" onClick={() => window.print()} className="btn-secondary !px-2.5 !py-1 text-xs">
-                    <Printer size={12} /> Print
+                  <button type="button" onClick={() => window.print()} className="btn-ghost text-[13px]">
+                    <Printer size={14} /> Print
                   </button>
                 </div>
               </div>
 
               {isDirty && (
-                <div className="text-xs px-3 py-2 rounded border" style={{ backgroundColor: 'var(--accent-2-soft)', borderColor: 'var(--accent-2)', color: 'var(--warn)' }}>
-                  Inputs changed — select <strong>Calculate</strong> to update this result.
+                <div className="text-sm px-3.5 py-2.5 rounded-lg border" style={{ backgroundColor: 'var(--warn-soft)', borderColor: 'var(--warn)', color: 'var(--warn)' }}>
+                  Inputs changed. Press Calculate to update the result.
                 </div>
               )}
 
-              <p className="text-base font-semibold leading-snug" style={{ color: result.status === 'error' ? 'var(--err)' : 'var(--fg)' }}>
+              <p className="text-base font-medium leading-relaxed" style={{ color: result.status === 'error' ? 'var(--err)' : 'var(--fg)' }}>
                 {result.summary}
               </p>
 
               {result.resultLatex && (
-                <div className="surface-subtle p-3 overflow-x-auto">
+                <div className="surface-subtle px-4 py-3 overflow-x-auto">
                   <KaTeX latex={result.resultLatex} display />
                 </div>
               )}
 
               {result.verification && (
-                <div
-                  className="text-xs px-3 py-2 rounded-lg flex items-center gap-2"
-                  style={{
-                    backgroundColor: result.verification.passed ? 'var(--ok-soft)' : 'var(--warn-soft)',
-                    color: result.verification.passed ? 'var(--ok)' : 'var(--warn)',
-                  }}
-                >
-                  <CheckCircle2 size={14} />
+                <p className="text-sm flex items-start gap-2" style={{ color: result.verification.passed ? 'var(--ok)' : 'var(--warn)' }}>
+                  <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                   <span>
-                    <strong>Verification ({result.verification.label}):</strong> {result.verification.passed ? 'PASSED' : 'CHECK'} — {result.verification.detail}
+                    <strong className="font-medium">Verification ({result.verification.label}):</strong>{' '}
+                    {result.verification.passed ? 'Passed' : 'Check'} — {result.verification.detail}
                   </span>
-                </div>
+                </p>
               )}
 
               {result.warnings.length > 0 && (
                 <div className="space-y-1.5">
                   {result.warnings.map((w, i) => (
-                    <div key={i} className="text-xs px-3 py-2 rounded-lg flex items-start gap-2" style={{ backgroundColor: 'var(--warn-soft)', color: 'var(--warn)' }}>
-                      <AlertTriangle size={14} className="shrink-0 mt-0.5" />
+                    <p key={i} className="text-sm flex items-start gap-2" style={{ color: 'var(--warn)' }}>
+                      <AlertTriangle size={15} className="shrink-0 mt-0.5" />
                       <span>{w}</span>
-                    </div>
+                    </p>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
 
             {result.plot && <MathChart plot={result.plot} />}
 
             {result.steps.length > 0 && (
-              <div className="surface-card p-5 space-y-4">
-                <h2 className="text-base font-bold pb-2 border-b border-[var(--border)]">Worked steps</h2>
-                <div className="space-y-4">
+              <section className="space-y-5">
+                <h2 className="text-lg font-semibold pb-2 border-b border-[var(--border)]">Solution</h2>
+                <div className="space-y-5">
                   {result.steps.map((s, i) => (
                     <StepView key={i} step={s} index={i + 1} />
                   ))}
                 </div>
-              </div>
+              </section>
             )}
           </>
         )}
