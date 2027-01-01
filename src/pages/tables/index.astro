@@ -15,19 +15,18 @@ const fDenDfs = [5, 10, 15, 20, 30, 60, 100];
   description="Build-time computed Standard Normal Z, Student's t, Chi-Square, and F critical-value tables with reading instructions for hypothesis testing."
   canonicalPath="/tables/"
 >
-  <header class="pb-6 mb-8 border-b border-[var(--border)]">
-    <p class="editorial-kicker mb-1">Reference</p>
-    <h1 class="text-3xl font-bold">Statistical distribution tables</h1>
-    <p class="text-sm mt-2 max-w-2xl" style="color: var(--fg-muted)">
-      Computed at build time from the verified special-function library (Acklam normal inverse, regularized incomplete beta, and regularized incomplete gamma).
+  <header class="pb-5 mb-7 border-b border-[var(--border)] reading-width space-y-1.5">
+    <h1>Distribution tables</h1>
+    <p class="text-base" style="color: var(--fg-muted)">
+      Standard Normal Z, Student’s t, Chi-Square, and F critical values computed directly at build time.
     </p>
   </header>
 
-  <section class="surface-subtle p-4 mb-8 text-sm space-y-1.5">
-    <h2 class="font-semibold text-base">How to read these tables</h2>
-    <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed" style="color: var(--fg-muted)">
-      <li><strong>Standard Normal Z:</strong> shows cumulative probability <code>Φ(z) = P(Z ≤ z)</code>. For upper-tail probability, compute <code>1 − Φ(z)</code>. For negative <code>z</code>, use symmetry <code>Φ(−z) = 1 − Φ(z)</code>.</li>
-      <li><strong>Student’s t, Chi-Square (χ²), and F:</strong> show upper-tail critical values where <code>P(Stat ≥ critical) = α</code>. For a two-tailed test at significance level <code>α</code>, look up column <code>α / 2</code>.</li>
+  <section class="mb-8 text-sm space-y-1.5 reading-width">
+    <h2 class="text-base font-semibold">How to read these tables</h2>
+    <ul class="list-disc pl-5 space-y-1 text-sm leading-relaxed" style="color: var(--fg-muted)">
+      <li><strong>Standard Normal Z:</strong> cumulative area <code>Φ(z) = P(Z ≤ z)</code>. Upper tail is <code>1 − Φ(z)</code>; negative values satisfy <code>Φ(−z) = 1 − Φ(z)</code>.</li>
+      <li><strong>t, χ², and F tables:</strong> upper-tail critical values where <code>P(Stat ≥ critical) = α</code>. For two-tailed tests at level <code>α</code>, use column <code>α / 2</code>.</li>
     </ul>
   </section>
 

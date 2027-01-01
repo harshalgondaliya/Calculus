@@ -4,18 +4,18 @@ import { CALCULATORS, MODULES } from '../../content/registry';
 ---
 
 <BaseLayout title="About & Verification — calculus." description="Architecture, numerical safety, and verification standards behind calculus." canonicalPath="/about/">
-  <article class="max-w-3xl space-y-6">
-    <h1 class="text-3xl font-extrabold">About calculus.</h1>
+  <article class="reading-width space-y-6">
+    <h1>About calculus.</h1>
     <p style="color: var(--fg-muted)">
-      calculus. evolved from a 14-page exam preparation site into a modular, statically generated computational mathematics workbook hosting <strong>{CALCULATORS.length} calculators</strong> across <strong>{MODULES.length} subject modules</strong>.
+      calculus. evolved from a 14-page exam preparation site into a browser-based mathematics workbook with <strong>{CALCULATORS.length} calculators</strong> across <strong>{MODULES.length} subjects</strong>.
     </p>
-    <div class="surface-card p-6 space-y-3">
-      <h2 class="text-xl font-bold">Engineering &amp; Safety Principles</h2>
-      <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--fg-muted)">
-        <li><strong>No unsafe code execution:</strong> All math expressions are parsed by a strict recursive-descent AST engine — zero <code>eval()</code> or <code>new Function()</code>.</li>
-        <li><strong>Self-hosted math typography:</strong> KaTeX CSS and fonts are bundled locally for crisp offline rendering.</li>
-        <li><strong>Independent verification:</strong> Matrix inverses verify <code>A·A⁻¹ ≈ I</code>, LU/QR/Cholesky verify reconstruction, derivatives cross-check numerically, and regression tests guard all previously broken legacy calculators.</li>
-        <li><strong>Privacy by design:</strong> All computation happens inside your browser with zero analytics or third-party data transfer.</li>
+    <div class="space-y-3 pt-2 border-t border-[var(--border)]">
+      <h2>Engineering &amp; verification</h2>
+      <ul class="list-disc pl-5 space-y-2 text-[15px]" style="color: var(--fg-muted)">
+        <li><strong>Safe expression parsing:</strong> Custom recursive-descent AST engine with no <code>eval()</code> or <code>new Function()</code>.</li>
+        <li><strong>Self-hosted typography:</strong> Inter and KaTeX fonts are bundled locally and work offline.</li>
+        <li><strong>Independent checks:</strong> Matrix inverses verify <code>A·A⁻¹ ≈ I</code>, factorizations verify reconstruction, derivatives cross-check numerically, and unit tests guard edge cases.</li>
+        <li><strong>Privacy:</strong> All computation happens inside your browser with no analytics or tracking.</li>
       </ul>
     </div>
   </article>

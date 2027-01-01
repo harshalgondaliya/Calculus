@@ -4,11 +4,13 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 ---
 
 <BaseLayout title="Offline — calculus." description="You are currently offline. Cached calculators and formulas remain available.">
-  <div class="surface-card max-w-lg mx-auto p-8 text-center space-y-4 my-12">
-    <h1 class="text-2xl font-extrabold">You’re currently offline</h1>
-    <p class="text-sm" style="color: var(--fg-muted)">
-      Previously visited pages and core cached tools remain available without an internet connection.
+  <div class="max-w-md mx-auto py-16 space-y-4 text-center">
+    <h1>You’re offline</h1>
+    <p class="text-base" style="color: var(--fg-muted)">
+      Previously visited pages and cached calculators remain available without an internet connection.
     </p>
-    <a href={base} class="btn-primary">Return Home</a>
+    <div class="pt-2">
+      <a href={base} class="btn-primary">Return home</a>
+    </div>
   </div>
 </BaseLayout>
