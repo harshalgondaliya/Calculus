@@ -196,6 +196,12 @@ export const FormulaLibraryClient: React.FC = () => {
                 </a>
               )}
             </div>
+            {(f.example || f.mistake) && (
+              <div className="pt-2 border-t border-[var(--border)] space-y-1 text-xs" style={{ color: 'var(--fg-subtle)' }}>
+                {f.example && <p><strong>Example:</strong> {f.example}</p>}
+                {f.mistake && <p><strong>Watch out:</strong> {f.mistake}</p>}
+              </div>
+            )}
           </article>
         ))}
       </div>
@@ -204,20 +210,52 @@ export const FormulaLibraryClient: React.FC = () => {
 };
 
 export const PracticeEngineClient: React.FC = () => {
+  const [topic, setTopic] = useState('all');
+  const [diff, setDiff] = useState('all');
+  const [missedOnly, setMissedOnly] = useState(false);
   const [idx, setIdx] = useState(0);
   const [input, setInput] = useState('');
   const [hintCount, setHintCount] = useState(0);
-  const [feedback, setFeedback] = useState<{ correct: boolean; message: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ correct: boolean; message: string; alreadyCounted?: boolean } | null>(null);
   const [showSolution, setShowSolution] = useState(false);
-  const [stats, setStats] = useState({ attempted: 0, correct: 0 });
+  const [stats, setStats] = useState<{ attempted: number; correct: number; answeredIds: string[]; wrongIds: string[] }>({
+    attempted: 0,
+    correct: 0,
+    answeredIds: [],
+    wrongIds: [],
+  });
 
   useEffect(() => {
-    setStats(getPracticeStats());
+    const saved = getPracticeStats();
+    setStats({
+      attempted: saved.attempted,
+      correct: saved.correct,
+      answeredIds: saved.answeredIds || [],
+      wrongIds: saved.wrongIds || [],
+    });
   }, []);
 
-  const q = PRACTICE_QUESTIONS[idx];
+  const pool = useMemo(() => {
+    return PRACTICE_QUESTIONS.filter((q) => {
+      if (topic !== 'all' && q.moduleId !== topic) return false;
+      if (diff !== 'all' && q.difficulty !== diff) return false;
+      if (missedOnly && !stats.wrongIds.includes(q.id)) return false;
+      return true;
+    });
+  }, [topic, diff, missedOnly, stats.wrongIds]);
+
+  const safeIdx = pool.length ? idx % pool.length : 0;
+  const q = pool[safeIdx];
+
+  const resetQuestionState = () => {
+    setInput('');
+    setHintCount(0);
+    setFeedback(null);
+    setShowSolution(false);
+  };
 
   const checkAnswer = (chosen?: string) => {
+    if (!q) return;
     const val = chosen ?? input.trim();
     if (!val) return;
     let ok = false;
@@ -227,113 +265,188 @@ export const PracticeEngineClient: React.FC = () => {
       const num = Number(val);
       ok = Number.isFinite(num) && Math.abs(num - Number(q.answer)) <= (q.tolerance ?? 0.01);
     }
-    const nextStats = { attempted: stats.attempted + 1, correct: stats.correct + (ok ? 1 : 0) };
-    setStats(nextStats);
-    setPracticeStats(nextStats);
+
+    const alreadyAnswered = stats.answeredIds.includes(q.id);
+    if (!alreadyAnswered) {
+      const nextWrong = ok ? stats.wrongIds.filter((id) => id !== q.id) : Array.from(new Set([...stats.wrongIds, q.id]));
+      const nextStats = {
+        attempted: stats.attempted + 1,
+        correct: stats.correct + (ok ? 1 : 0),
+        answeredIds: [...stats.answeredIds, q.id],
+        wrongIds: nextWrong,
+      };
+      setStats(nextStats);
+      setPracticeStats(nextStats);
+    } else if (ok && stats.wrongIds.includes(q.id)) {
+      const nextStats = { ...stats, wrongIds: stats.wrongIds.filter((id) => id !== q.id) };
+      setStats(nextStats);
+      setPracticeStats(nextStats);
+    }
+
     setFeedback({
       correct: ok,
-      message: ok ? 'Correct! Well reasoned.' : 'Not quite right — try a hint or inspect the solution.',
+      alreadyCounted: alreadyAnswered,
+      message: ok
+        ? alreadyAnswered
+          ? 'Correct (already recorded in your score).'
+          : 'Correct.'
+        : 'Not quite right — reveal a hint or compare with the worked solution.',
     });
   };
 
   const go = (nextIdx: number) => {
-    setIdx((nextIdx + PRACTICE_QUESTIONS.length) % PRACTICE_QUESTIONS.length);
-    setInput('');
-    setHintCount(0);
-    setFeedback(null);
-    setShowSolution(false);
+    if (!pool.length) return;
+    setIdx((nextIdx + pool.length) % pool.length);
+    resetQuestionState();
   };
+
+  const moduleOptions = useMemo(
+    () => MODULES.filter((m) => PRACTICE_QUESTIONS.some((pq) => pq.moduleId === m.id)),
+    []
+  );
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <div className="flex flex-wrap items-center justify-between gap-3 surface-subtle px-4 py-3 text-sm">
-        <span>Question <strong>{idx + 1}</strong> of <strong>{PRACTICE_QUESTIONS.length}</strong></span>
-        <span className="font-mono-num">
-          Score: <strong>{stats.correct}/{stats.attempted}</strong> ({stats.attempted ? Math.round((stats.correct / stats.attempted) * 100) : 0}%)
+      <div className="flex flex-wrap gap-2.5 items-center">
+        <select
+          value={topic}
+          onChange={(e) => { setTopic(e.target.value); setIdx(0); resetQuestionState(); }}
+          className="field-input !w-auto text-sm"
+          aria-label="Filter by subject"
+        >
+          <option value="all">All subjects ({PRACTICE_QUESTIONS.length})</option>
+          {moduleOptions.map((m) => (
+            <option key={m.id} value={m.id}>{m.shortName}</option>
+          ))}
+        </select>
+        <select
+          value={diff}
+          onChange={(e) => { setDiff(e.target.value); setIdx(0); resetQuestionState(); }}
+          className="field-input !w-auto text-sm"
+          aria-label="Filter by difficulty"
+        >
+          <option value="all">All difficulties</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+        <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer ml-1" style={{ color: 'var(--fg-muted)' }}>
+          <input
+            type="checkbox"
+            checked={missedOnly}
+            onChange={(e) => { setMissedOnly(e.target.checked); setIdx(0); resetQuestionState(); }}
+            className="accent-[var(--primary)]"
+          />
+          Missed only ({stats.wrongIds.length})
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 surface-subtle px-4 py-2.5 text-sm">
+        <span>
+          {pool.length ? (
+            <>Problem <strong>{safeIdx + 1}</strong> of <strong>{pool.length}</strong></>
+          ) : (
+            'No matching problems'
+          )}
+        </span>
+        <span className="font-mono-num text-xs sm:text-sm">
+          First-attempt score: <strong>{stats.correct}/{stats.attempted}</strong> ({stats.attempted ? Math.round((stats.correct / stats.attempted) * 100) : 0}%)
         </span>
       </div>
 
-      <div className="surface-card p-6 space-y-4">
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <span className="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]">
-            {MODULES.find((m) => m.id === q.moduleId)?.shortName}
-          </span>
-          <span className="px-2 py-0.5 rounded bg-[var(--bg-subtle)]" style={{ color: 'var(--fg-muted)' }}>
-            {q.difficulty}
-          </span>
+      {!q ? (
+        <div className="surface-card p-6 text-sm" style={{ color: 'var(--fg-muted)' }}>
+          No problems match the current filters. Clear a filter or turn off &ldquo;Missed only&rdquo; to continue practicing.
         </div>
-
-        <h2 className="text-lg font-bold">{q.prompt}</h2>
-        {q.latex && (
-          <div className="surface-subtle p-3">
-            <KaTeX latex={q.latex} display />
+      ) : (
+        <div className="surface-card p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]">
+                {MODULES.find((m) => m.id === q.moduleId)?.shortName}
+              </span>
+              <span className="px-2 py-0.5 rounded bg-[var(--bg-subtle)]" style={{ color: 'var(--fg-muted)' }}>
+                {q.difficulty}
+              </span>
+            </div>
+            <span className="font-mono-num text-[11px]" style={{ color: 'var(--fg-subtle)' }}>Original problem</span>
           </div>
-        )}
 
-        {q.type === 'mcq' && q.options ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {q.options.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => checkAnswer(opt)}
-                className="btn-secondary !justify-start text-left !py-3"
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <form onSubmit={(e) => { e.preventDefault(); checkAnswer(); }} className="flex gap-2">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Enter numeric answer..."
-              className="field-input font-mono-num"
-            />
-            <button type="submit" className="btn-primary shrink-0">Check</button>
-          </form>
-        )}
-
-        {feedback && (
-          <div
-            className="px-3 py-2.5 rounded-lg text-sm font-medium flex items-center gap-2"
-            style={{ backgroundColor: feedback.correct ? 'var(--ok-soft)' : 'var(--err-soft)', color: feedback.correct ? 'var(--ok)' : 'var(--err)' }}
-          >
-            {feedback.correct ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-            {feedback.message}
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
-          {hintCount < q.hints.length && (
-            <button type="button" onClick={() => setHintCount((h) => h + 1)} className="btn-secondary text-xs">
-              <HelpCircle size={14} /> Hint {hintCount + 1} / {q.hints.length}
-            </button>
+          <h2 className="text-lg font-bold leading-snug">{q.prompt}</h2>
+          {q.latex && (
+            <div className="surface-subtle p-3">
+              <KaTeX latex={q.latex} display />
+            </div>
           )}
-          <button type="button" onClick={() => setShowSolution((s) => !s)} className="btn-secondary text-xs">
-            {showSolution ? 'Hide Solution' : 'Show Full Solution'}
-          </button>
-          <button type="button" onClick={() => go(idx + 1)} className="btn-primary text-xs ml-auto">
-            Next Question <ArrowRight size={14} />
-          </button>
+
+          {q.type === 'mcq' && q.options ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {q.options.map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => checkAnswer(opt)}
+                  className="btn-secondary !justify-start text-left !py-3"
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); checkAnswer(); }} className="flex gap-2">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Enter numeric answer..."
+                className="field-input font-mono-num"
+              />
+              <button type="submit" className="btn-primary shrink-0">Check</button>
+            </form>
+          )}
+
+          {feedback && (
+            <div
+              className="px-3 py-2.5 rounded text-sm font-medium flex items-center gap-2"
+              style={{ backgroundColor: feedback.correct ? 'var(--ok-soft)' : 'var(--err-soft)', color: feedback.correct ? 'var(--ok)' : 'var(--err)' }}
+            >
+              {feedback.correct ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+              {feedback.message}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--border)]">
+            <button type="button" onClick={() => go(safeIdx - 1)} className="btn-secondary text-xs">
+              Previous
+            </button>
+            {hintCount < q.hints.length && (
+              <button type="button" onClick={() => setHintCount((h) => h + 1)} className="btn-secondary text-xs">
+                <HelpCircle size={14} /> Hint {hintCount + 1} / {q.hints.length}
+              </button>
+            )}
+            <button type="button" onClick={() => setShowSolution((s) => !s)} className="btn-secondary text-xs">
+              {showSolution ? 'Hide Solution' : 'Show Solution'}
+            </button>
+            <button type="button" onClick={() => go(safeIdx + 1)} className="btn-primary text-xs ml-auto">
+              Next <ArrowRight size={14} />
+            </button>
+          </div>
+
+          {hintCount > 0 && (
+            <div className="space-y-1.5 text-sm surface-subtle p-3">
+              {q.hints.slice(0, hintCount).map((h, i) => (
+                <p key={i}><strong>Hint {i + 1}:</strong> {h}</p>
+              ))}
+            </div>
+          )}
+
+          {showSolution && (
+            <div className="surface-subtle p-4 text-sm border-l-4" style={{ borderLeftColor: 'var(--ok)' }}>
+              <strong>Worked Solution:</strong> {q.solution}
+            </div>
+          )}
         </div>
-
-        {hintCount > 0 && (
-          <div className="space-y-1.5 text-sm surface-subtle p-3">
-            {q.hints.slice(0, hintCount).map((h, i) => (
-              <p key={i}><strong>Hint {i + 1}:</strong> {h}</p>
-            ))}
-          </div>
-        )}
-
-        {showSolution && (
-          <div className="surface-subtle p-4 text-sm border-l-4" style={{ borderLeftColor: 'var(--ok)' }}>
-            <strong>Full Solution:</strong> {q.solution}
-          </div>
-        )}
-      </div>
+      )}
     </div>
   );
 };
