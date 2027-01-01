@@ -483,3 +483,137 @@ export function oneWayANOVA(groups: number[][], alpha = 0.05): SolverResult<Hypo
     interpretation: reject ? 'Reject H₀: at least one group mean differs significantly.' : 'Fail to reject H₀: no significant difference detected across group means.',
   }, 'f', dfB, dfW);
 }
+
+export function pairedTTest(
+  before: number[],
+  after: number[],
+  alpha = 0.05,
+  tail: TailType = 'two'
+): SolverResult<HypothesisResult> {
+  if (before.length !== after.length || before.length < 2) {
+    return errorResult('Provide two paired lists of equal length with at least 2 observations.');
+  }
+  const n = before.length;
+  const diffs = before.map((b, i) => b - after[i]);
+  const dBar = stableSum(diffs) / n;
+  const varD = stableSum(diffs.map((d) => (d - dBar) ** 2)) / (n - 1);
+  const sdD = Math.sqrt(varD);
+  if (sdD <= EPS) {
+    return errorResult('All paired differences are identical (SD = 0), so the t statistic is undefined.');
+  }
+  const se = sdD / Math.sqrt(n);
+  const t = dBar / se;
+  const df = n - 1;
+  const cdf = tCDF(t, df);
+  const p = tail === 'left' ? cdf : tail === 'right' ? 1 - cdf : Math.min(1, 2 * Math.min(cdf, 1 - cdf));
+  const crit =
+    tail === 'two'
+      ? `±${formatNumber(tInvCDF(1 - alpha / 2, df), 4)}`
+      : tail === 'right'
+      ? formatNumber(tInvCDF(1 - alpha, df), 4)
+      : formatNumber(tInvCDF(alpha, df), 4);
+  const reject = p < alpha;
+
+  const base = makeHypResult(
+    {
+      testName: 'Paired Two-Sample t-Test',
+      h0: 'μ_d = 0 (mean difference is zero)',
+      h1: tail === 'two' ? 'μ_d ≠ 0' : tail === 'left' ? 'μ_d < 0' : 'μ_d > 0',
+      alpha,
+      tail,
+      statistic: t,
+      statLabel: 't',
+      df,
+      criticalValue: crit,
+      pValue: p,
+      reject,
+      interpretation: reject
+        ? `Reject H₀: the mean paired difference (d̄ = ${formatNumber(dBar, 4)}) is statistically significant at α = ${alpha}.`
+        : `Fail to reject H₀: insufficient evidence that the mean paired difference (d̄ = ${formatNumber(dBar, 4)}) differs from zero.`,
+    },
+    't',
+    df
+  );
+
+  base.steps.unshift({
+    title: 'Paired Differences (d = x₁ − x₂)',
+    description: `Computed ${n} differences: [${diffs.map((d) => formatNumber(d, 3)).join(', ')}].`,
+    latex: `\\bar{d} = ${formatNumber(dBar, 5)},\\quad s_d = ${formatNumber(sdD, 5)},\\quad SE = \\frac{s_d}{\\sqrt{n}} = ${formatNumber(se, 5)}`,
+  });
+  return base;
+}
+
+export function chiSquareIndependence(
+  table: number[][],
+  alpha = 0.05
+): SolverResult<HypothesisResult> {
+  const rows = table.length;
+  if (rows < 2) return errorResult('Contingency table must have at least 2 rows.');
+  const cols = table[0].length;
+  if (cols < 2 || table.some((r) => r.length !== cols)) {
+    return errorResult('All rows must have the same length with at least 2 columns.');
+  }
+  if (table.some((r) => r.some((v) => !Number.isFinite(v) || v < 0))) {
+    return errorResult('All contingency table counts must be non-negative numbers.');
+  }
+
+  const rowSums = table.map((r) => stableSum(r));
+  const colSums = Array.from({ length: cols }, (_, j) => stableSum(table.map((r) => r[j])));
+  const total = stableSum(rowSums);
+  if (total <= 0) return errorResult('Total observed count must be positive.');
+
+  const expected = table.map((_, i) => colSums.map((cs) => (rowSums[i] * cs) / total));
+  if (expected.some((r) => r.some((e) => e <= 0))) {
+    return errorResult('Every row and column must have a positive total so all expected counts are > 0.');
+  }
+
+  let chi2 = 0;
+  let lowExpectedCount = 0;
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const e = expected[i][j];
+      if (e < 5) lowExpectedCount++;
+      chi2 += (table[i][j] - e) ** 2 / e;
+    }
+  }
+
+  const df = (rows - 1) * (cols - 1);
+  const p = 1 - chi2CDF(chi2, df);
+  const crit = formatNumber(chi2InvCDF(1 - alpha, df), 4);
+  const reject = p < alpha;
+
+  const base = makeHypResult(
+    {
+      testName: 'Chi-Square Test of Independence',
+      h0: 'Row and column variables are independent',
+      h1: 'Row and column variables are associated (not independent)',
+      alpha,
+      tail: 'right',
+      statistic: chi2,
+      statLabel: 'χ²',
+      df,
+      criticalValue: crit,
+      pValue: p,
+      reject,
+      interpretation: reject
+        ? `Reject H₀: evidence suggests a statistically significant association between the two categorical variables (χ² = ${formatNumber(chi2, 4)}, df = ${df}).`
+        : `Fail to reject H₀: insufficient evidence of an association between the two variables (χ² = ${formatNumber(chi2, 4)}, df = ${df}).`,
+    },
+    'chi2',
+    df
+  );
+
+  base.steps.unshift({
+    title: 'Expected Frequencies Eᵢⱼ = (Row Total × Column Total) / N',
+    description: `Grand total N = ${formatNumber(total, 2)}. Degrees of freedom df = (${rows}−1)(${cols}−1) = ${df}.`,
+    matrix: expected,
+  });
+
+  if (lowExpectedCount > 0) {
+    base.status = 'warning';
+    base.warnings.push(
+      `${lowExpectedCount} expected cell(s) are below 5. The χ² approximation may be inaccurate; consider pooling categories or using an exact test.`
+    );
+  }
+  return base;
+}

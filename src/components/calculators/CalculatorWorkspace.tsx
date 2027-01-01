@@ -68,10 +68,12 @@ import {
   bayesTheorem,
   continuousDistribution,
   discreteDistribution,
+  hypergeometricDistribution,
   type TailMode,
 } from '@/math/algorithms/probability';
 import {
   chiSquareGoF,
+  chiSquareIndependence,
   confidenceInterval,
   descriptiveStats,
   fVarianceTest,
@@ -79,6 +81,7 @@ import {
   oneSampleTTest,
   oneSampleZTest,
   oneWayANOVA,
+  pairedTTest,
   pearsonCorrelation,
   proportionZTest,
   spearmanCorrelation,
@@ -470,6 +473,27 @@ function getFieldsForKind(kind: CalculatorDef['kind']): FieldDef[] {
         { key: 'exp', label: 'Expected counts', type: 'text', default: '20, 20, 20, 20' },
         { key: 'alpha', label: 'α', type: 'number', default: '0.05' },
       ];
+    case 'hyp-paired-t':
+      return [
+        { key: 'before', label: 'Sample 1 / Before values', type: 'text', default: '82, 85, 79, 90, 88, 76' },
+        { key: 'after', label: 'Sample 2 / After values', type: 'text', default: '78, 81, 77, 84, 83, 74' },
+        { key: 'alpha', label: 'Significance level α', type: 'number', default: '0.05' },
+        { key: 'tail', label: 'Tail', type: 'select', default: 'two', options: [{ value: 'two', label: 'Two-tailed' }, { value: 'left', label: 'Left-tailed' }, { value: 'right', label: 'Right-tailed' }] },
+      ];
+    case 'hyp-chi2-indep':
+      return [
+        { key: 'table', label: 'Contingency table (rows of comma-separated counts)', type: 'matrix', default: '30, 10\n15, 25' },
+        { key: 'alpha', label: 'Significance level α', type: 'number', default: '0.05' },
+      ];
+    case 'dist-hypergeometric':
+      return [
+        { key: 'N', label: 'Population size N', type: 'number', default: '52', step: '1' },
+        { key: 'K', label: 'Success states in population K', type: 'number', default: '13', step: '1' },
+        { key: 'n', label: 'Draws without replacement n', type: 'number', default: '5', step: '1' },
+        { key: 'k', label: 'Observed successes k', type: 'number', default: '2', step: '1' },
+        { key: 'k2', label: 'Upper bound k₂ (for between)', type: 'number', default: '3', step: '1' },
+        { key: 'mode', label: 'Probability mode', type: 'select', default: 'eq', options: [{ value: 'eq', label: 'P(X = k)' }, { value: 'le', label: 'P(X ≤ k)' }, { value: 'ge', label: 'P(X ≥ k)' }, { value: 'between', label: 'P(k ≤ X ≤ k₂)' }] },
+      ];
     case 'hyp-f':
       return [
         { key: 's1', label: 'Sample SD s₁', type: 'number', default: '4.5' },
@@ -638,6 +662,7 @@ function runSolver(kind: CalculatorDef['kind'], v: Record<string, string>): Solv
       case 'dist-poisson': return discreteDistribution('poisson', { lambda: parseNumberInput(v.lambda), k: parseNumberInput(v.k), k2: parseNumberInput(v.k2 || v.k), mode: v.mode as TailMode });
       case 'dist-geometric': return discreteDistribution('geometric', { p: parseNumberInput(v.p), k: parseNumberInput(v.k), mode: v.mode as TailMode });
       case 'dist-bernoulli': return discreteDistribution('bernoulli', { p: parseNumberInput(v.p), k: parseNumberInput(v.k), mode: v.mode as TailMode });
+      case 'dist-hypergeometric': return hypergeometricDistribution(parseNumberInput(v.N), parseNumberInput(v.K), parseNumberInput(v.n), parseNumberInput(v.k), v.mode as TailMode, v.k2 ? parseNumberInput(v.k2) : undefined);
       case 'dist-normal': return continuousDistribution('normal', { mu: parseNumberInput(v.mu), sigma: parseNumberInput(v.sigma), x: parseNumberInput(v.x), x2: parseNumberInput(v.x2 || v.x), mode: v.mode as TailMode });
       case 'dist-uniform': return continuousDistribution('uniform', { a: parseNumberInput(v.a), b: parseNumberInput(v.b), x: parseNumberInput(v.x), x2: parseNumberInput(v.x2 || v.x), mode: v.mode as TailMode });
       case 'dist-exponential': return continuousDistribution('exponential', { lambda: parseNumberInput(v.lambda), x: parseNumberInput(v.x), x2: parseNumberInput(v.x2 || v.x), mode: v.mode as TailMode });
@@ -654,8 +679,10 @@ function runSolver(kind: CalculatorDef['kind'], v: Record<string, string>): Solv
       case 'hyp-z': return oneSampleZTest(parseNumberInput(v.mean), parseNumberInput(v.mu0), parseNumberInput(v.sd), parseNumberInput(v.n), parseNumberInput(v.alpha), v.tail as TailType);
       case 'hyp-t': return oneSampleTTest(parseNumberInput(v.mean), parseNumberInput(v.mu0), parseNumberInput(v.sd), parseNumberInput(v.n), parseNumberInput(v.alpha), v.tail as TailType);
       case 'hyp-welch': return welchTTest(parseNumberInput(v.m1), parseNumberInput(v.s1), parseNumberInput(v.n1), parseNumberInput(v.m2), parseNumberInput(v.s2), parseNumberInput(v.n2), parseNumberInput(v.alpha), v.tail as TailType);
+      case 'hyp-paired-t': return pairedTTest(parseNumberList(v.before), parseNumberList(v.after), parseNumberInput(v.alpha), v.tail as TailType);
       case 'hyp-prop': return proportionZTest(parseNumberInput(v.x), parseNumberInput(v.n), parseNumberInput(v.p0), parseNumberInput(v.alpha), v.tail as TailType);
       case 'hyp-chi2-gof': return chiSquareGoF(parseNumberList(v.obs), parseNumberList(v.exp), parseNumberInput(v.alpha));
+      case 'hyp-chi2-indep': return chiSquareIndependence(parseMatrixText(v.table), parseNumberInput(v.alpha));
       case 'hyp-f': return fVarianceTest(parseNumberInput(v.s1), parseNumberInput(v.n1), parseNumberInput(v.s2), parseNumberInput(v.n2), parseNumberInput(v.alpha), v.tail as TailType);
       case 'hyp-anova': return oneWayANOVA(parseMatrixText(v.groups), parseNumberInput(v.alpha));
       case 'lpp-graphical': {

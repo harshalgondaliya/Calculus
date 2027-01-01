@@ -118,6 +118,103 @@ export function discreteDistribution(
   };
 }
 
+export function hypergeometricDistribution(
+  N: number,
+  K: number,
+  n: number,
+  k: number,
+  mode: TailMode = 'eq',
+  k2?: number
+): SolverResult<{ probability: number; mean: number; variance: number; pmf: number }> {
+  const pop = Math.round(N);
+  const succ = Math.round(K);
+  const draws = Math.round(n);
+  const xVal = Math.round(k);
+  const xHi = k2 !== undefined ? Math.round(k2) : xVal;
+
+  if (pop < 1 || succ < 0 || succ > pop || draws < 1 || draws > pop) {
+    return errorResult('Require N ≥ 1, 0 ≤ K ≤ N, and 1 ≤ n ≤ N.');
+  }
+
+  const loSupport = Math.max(0, draws - (pop - succ));
+  const hiSupport = Math.min(draws, succ);
+
+  const pmfAt = (x: number) => {
+    if (x < loSupport || x > hiSupport) return 0;
+    return Math.exp(logChoose(succ, x) + logChoose(pop - succ, draws - x) - logChoose(pop, draws));
+  };
+
+  let prob = 0;
+  if (mode === 'eq') {
+    prob = pmfAt(xVal);
+  } else if (mode === 'le') {
+    for (let x = loSupport; x <= Math.min(hiSupport, xVal); x++) prob += pmfAt(x);
+  } else if (mode === 'ge') {
+    for (let x = Math.max(loSupport, xVal); x <= hiSupport; x++) prob += pmfAt(x);
+  } else {
+    const a = Math.max(loSupport, Math.min(xVal, xHi));
+    const b = Math.min(hiSupport, Math.max(xVal, xHi));
+    for (let x = a; x <= b; x++) prob += pmfAt(x);
+  }
+  prob = Math.max(0, Math.min(1, prob));
+
+  const mean = (draws * succ) / pop;
+  const variance =
+    pop > 1 ? draws * (succ / pop) * ((pop - succ) / pop) * ((pop - draws) / (pop - 1)) : 0;
+
+  const bars = [];
+  for (let x = loSupport; x <= Math.min(hiSupport, loSupport + 40); x++) {
+    const active =
+      mode === 'eq'
+        ? x === xVal
+        : mode === 'le'
+        ? x <= xVal
+        : mode === 'ge'
+        ? x >= xVal
+        : x >= Math.min(xVal, xHi) && x <= Math.max(xVal, xHi);
+    bars.push({ x, y: pmfAt(x), active });
+  }
+
+  const label =
+    mode === 'eq'
+      ? `P(X = ${xVal})`
+      : mode === 'le'
+      ? `P(X ≤ ${xVal})`
+      : mode === 'ge'
+      ? `P(X ≥ ${xVal})`
+      : `P(${Math.min(xVal, xHi)} ≤ X ≤ ${Math.max(xVal, xHi)})`;
+
+  return {
+    status: 'ok',
+    summary: `${label} = ${formatNumber(prob, 6)} | μ = ${formatNumber(mean, 4)}, σ² = ${formatNumber(variance, 4)}`,
+    primaryValue: prob,
+    resultLatex: `${label} = ${formatNumber(prob, 6)}`,
+    formulaLatex: 'P(X=k)=\\frac{\\binom{K}{k}\\binom{N-K}{n-k}}{\\binom{N}{n}}',
+    data: { probability: prob, mean, variance, pmf: pmfAt(xVal) },
+    steps: [
+      {
+        title: 'Valid Support & Parameters',
+        description: `Sampling n = ${draws} items without replacement from N = ${pop} containing K = ${succ} successes. Possible values of X lie in [${loSupport}, ${hiSupport}].`,
+      },
+      {
+        title: 'Exact Substitution',
+        latex: `P(X=${xVal}) = \\frac{\\binom{${succ}}{${xVal}}\\binom{${pop - succ}}{${draws - xVal}}}{\\binom{${pop}}{${draws}}} = ${formatNumber(pmfAt(xVal), 6)}`,
+      },
+      {
+        title: 'Moments',
+        latex: `\\mu = \\frac{nK}{N} = ${formatNumber(mean, 5)},\\quad \\sigma^2 = ${formatNumber(variance, 5)},\\quad \\sigma = ${formatNumber(Math.sqrt(variance), 5)}`,
+      },
+    ],
+    warnings: [],
+    errors: [],
+    plot: {
+      type: 'bar',
+      title: `Hypergeometric PMF (N=${pop}, K=${succ}, n=${draws})`,
+      payload: { bars },
+    },
+  };
+}
+
 export function continuousDistribution(
   dist: 'normal' | 'uniform' | 'exponential' | 't' | 'chi2' | 'f',
   params: { mu?: number; sigma?: number; a?: number; b?: number; lambda?: number; df?: number; df2?: number; x: number; x2?: number; mode: TailMode }

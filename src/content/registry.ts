@@ -29,9 +29,9 @@ export interface CalculatorDef {
     | 'num-diff' | 'trapezoidal' | 'simpson13' | 'simpson38' | 'romberg'
     | 'gauss-jacobi' | 'gauss-seidel' | 'sor'
     | 'ode-euler' | 'ode-heun' | 'ode-rk4'
-    | 'bayes' | 'dist-binomial' | 'dist-poisson' | 'dist-geometric' | 'dist-bernoulli' | 'dist-normal' | 'dist-uniform' | 'dist-exponential' | 'dist-t' | 'dist-chi2' | 'dist-f'
+    | 'bayes' | 'dist-binomial' | 'dist-poisson' | 'dist-geometric' | 'dist-bernoulli' | 'dist-hypergeometric' | 'dist-normal' | 'dist-uniform' | 'dist-exponential' | 'dist-t' | 'dist-chi2' | 'dist-f'
     | 'descriptive' | 'pearson' | 'spearman' | 'regression' | 'ci-z' | 'ci-t' | 'ci-prop'
-    | 'hyp-z' | 'hyp-t' | 'hyp-welch' | 'hyp-prop' | 'hyp-chi2-gof' | 'hyp-f' | 'hyp-anova'
+    | 'hyp-z' | 'hyp-t' | 'hyp-welch' | 'hyp-paired-t' | 'hyp-prop' | 'hyp-chi2-gof' | 'hyp-chi2-indep' | 'hyp-f' | 'hyp-anova'
     | 'lpp-graphical' | 'simplex' | 'transport-nwc' | 'transport-lc'
     | 'sets' | 'truth-table' | 'graph-dijkstra'
     | 'dft'
@@ -138,6 +138,7 @@ export const CALCULATORS: CalculatorDef[] = [
   { slug: 'poisson-distribution', moduleId: 'probability', title: 'Poisson Distribution', shortTitle: 'Poisson', description: 'Model rare event counts with exact PMF/CDF and bar plot.', difficulty: 'Intermediate', kind: 'dist-poisson', aliases: ['poisson'] },
   { slug: 'geometric-distribution', moduleId: 'probability', title: 'Geometric Distribution', shortTitle: 'Geometric', description: 'Trials until first success with PMF/CDF visualization.', difficulty: 'Intermediate', kind: 'dist-geometric', aliases: ['geometric'] },
   { slug: 'bernoulli-distribution', moduleId: 'probability', title: 'Bernoulli Distribution', shortTitle: 'Bernoulli', description: 'Single binary trial probability, mean, and variance.', difficulty: 'Beginner', kind: 'dist-bernoulli', aliases: ['bernoulli'] },
+  { slug: 'hypergeometric-distribution', moduleId: 'probability', title: 'Hypergeometric Distribution', shortTitle: 'Hypergeometric', description: 'Sampling without replacement from a finite population with exact PMF, CDF, and moments.', difficulty: 'Intermediate', kind: 'dist-hypergeometric', aliases: ['hypergeometric', 'without replacement', 'urn'] },
   { slug: 'normal-distribution', moduleId: 'probability', title: 'Normal Distribution Calculator', shortTitle: 'Normal (Gaussian)', description: 'PDF, CDF, tails, and shaded bell curve for any μ and σ.', difficulty: 'Intermediate', kind: 'dist-normal', aliases: ['normal', 'gaussian', 'z score', 'bell curve'] },
   { slug: 'uniform-distribution', moduleId: 'probability', title: 'Uniform Distribution', shortTitle: 'Uniform', description: 'Continuous uniform [a, b] density, CDF, and shaded area.', difficulty: 'Beginner', kind: 'dist-uniform', aliases: ['uniform'] },
   { slug: 'exponential-distribution', moduleId: 'probability', title: 'Exponential Distribution', shortTitle: 'Exponential', description: 'Waiting-time distribution with rate λ, density, and tail areas.', difficulty: 'Intermediate', kind: 'dist-exponential', aliases: ['exponential'] },
@@ -158,8 +159,10 @@ export const CALCULATORS: CalculatorDef[] = [
   { slug: 'one-sample-z-test', moduleId: 'hypothesis-testing', title: 'One-Sample Z-Test', shortTitle: 'Z-Test', description: 'Full hypothesis test with H₀/H₁, p-value, critical value, rejection region, and interpretation.', difficulty: 'Intermediate', kind: 'hyp-z', aliases: ['z test', 'p value', 'hypothesis'] },
   { slug: 'one-sample-t-test', moduleId: 'hypothesis-testing', title: 'One-Sample t-Test', shortTitle: 'One-Sample t', description: 'Compare a sample mean against μ₀ with exact t-distribution p-values.', difficulty: 'Intermediate', kind: 'hyp-t', aliases: ['t test', 'p value'] },
   { slug: 'welch-t-test', moduleId: 'hypothesis-testing', title: "Welch's Two-Sample t-Test", shortTitle: "Welch's t-Test", description: 'Unequal-variance two-sample mean comparison with Satterthwaite df.', difficulty: 'Advanced', kind: 'hyp-welch', aliases: ['welch', 'two sample t test'] },
+  { slug: 'paired-t-test', moduleId: 'hypothesis-testing', title: 'Paired Two-Sample t-Test', shortTitle: 'Paired t-Test', description: 'Test the mean difference between matched before/after observations.', difficulty: 'Intermediate', kind: 'hyp-paired-t', aliases: ['paired t', 'dependent t', 'before after'] },
   { slug: 'proportion-z-test', moduleId: 'hypothesis-testing', title: 'One-Proportion Z-Test', shortTitle: 'Proportion Z-Test', description: 'Test whether a sample proportion differs significantly from p₀.', difficulty: 'Intermediate', kind: 'hyp-prop', aliases: ['proportion test'] },
   { slug: 'chi-square-goodness-of-fit', moduleId: 'hypothesis-testing', title: 'Chi-Square Goodness-of-Fit', shortTitle: 'χ² Goodness-of-Fit', description: 'Compare observed categorical counts against expected counts.', difficulty: 'Advanced', kind: 'hyp-chi2-gof', aliases: ['chi square test', 'gof'] },
+  { slug: 'chi-square-independence', moduleId: 'hypothesis-testing', title: 'Chi-Square Test of Independence', shortTitle: 'χ² Independence', description: 'Check association between two categorical variables from a contingency table.', difficulty: 'Advanced', kind: 'hyp-chi2-indep', aliases: ['chi square independence', 'contingency table'] },
   { slug: 'f-test-variances', moduleId: 'hypothesis-testing', title: 'F-Test for Two Variances', shortTitle: 'F-Test', description: 'Compare two sample variances with exact F critical values and p-value.', difficulty: 'Advanced', kind: 'hyp-f', aliases: ['f test', 'variance test'] },
   { slug: 'one-way-anova', moduleId: 'hypothesis-testing', title: 'One-Way ANOVA', shortTitle: 'One-Way ANOVA', description: 'Test equality of means across multiple groups simultaneously.', difficulty: 'Advanced', kind: 'hyp-anova', aliases: ['anova', 'analysis of variance'] },
 
