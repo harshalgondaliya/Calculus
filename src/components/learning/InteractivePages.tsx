@@ -8,8 +8,16 @@ import { MathChart } from '../charts/MathCharts';
 import { newtonRaphsonMethod, numericalIntegration } from '@/math/algorithms/numerical';
 import { continuousDistribution } from '@/math/algorithms/probability';
 import { gradientDescent1D } from '@/math/algorithms/advanced';
-
-const BASE = '/Calculus/';
+import { withBase } from '@/lib/paths';
+import {
+  clearAllLocalData,
+  exportProgressPayload,
+  getFavorites,
+  getPracticeStats,
+  getRecents,
+  importProgressPayload,
+  setPracticeStats,
+} from '@/lib/storage';
 
 export const HeroPreviewWidget: React.FC = () => {
   const [tab, setTab] = useState<'nr' | 'int' | 'norm' | 'gd'>('nr');
@@ -139,7 +147,7 @@ export const FormulaLibraryClient: React.FC = () => {
             <div className="flex items-center justify-between gap-2 text-sm mt-auto">
               <span style={{ color: 'var(--fg-muted)' }}>{f.meaning}</span>
               {f.calculatorSlug && (
-                <a href={`${BASE}calculators/${f.calculatorSlug}/`} className="text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap no-print">
+                <a href={withBase(`/calculators/${f.calculatorSlug}/`)} className="text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap no-print">
                   Open tool →
                 </a>
               )}
@@ -160,12 +168,7 @@ export const PracticeEngineClient: React.FC = () => {
   const [stats, setStats] = useState({ attempted: 0, correct: 0 });
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('mathlab-practice') || '{"attempted":0,"correct":0}');
-      setStats(saved);
-    } catch {
-      // ignore
-    }
+    setStats(getPracticeStats());
   }, []);
 
   const q = PRACTICE_QUESTIONS[idx];
@@ -182,11 +185,7 @@ export const PracticeEngineClient: React.FC = () => {
     }
     const nextStats = { attempted: stats.attempted + 1, correct: stats.correct + (ok ? 1 : 0) };
     setStats(nextStats);
-    try {
-      localStorage.setItem('mathlab-practice', JSON.stringify(nextStats));
-    } catch {
-      // ignore
-    }
+    setPracticeStats(nextStats);
     setFeedback({
       correct: ok,
       message: ok ? 'Correct! Well reasoned.' : 'Not quite right — try a hint or inspect the solution.',
@@ -299,34 +298,44 @@ export const ProgressDashboardClient: React.FC = () => {
   const [favs, setFavs] = useState<string[]>([]);
   const [recents, setRecents] = useState<{ slug: string; title: string; ts: number }[]>([]);
   const [practice, setPractice] = useState({ attempted: 0, correct: 0 });
+  const [importMsg, setImportMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      setFavs(JSON.parse(localStorage.getItem('mathlab-favs') || '[]'));
-      setRecents(JSON.parse(localStorage.getItem('mathlab-recents') || '[]'));
-      setPractice(JSON.parse(localStorage.getItem('mathlab-practice') || '{"attempted":0,"correct":0}'));
-    } catch {
-      // ignore
-    }
+    setFavs(getFavorites());
+    setRecents(getRecents());
+    setPractice(getPracticeStats());
   }, []);
 
   const exportData = () => {
-    const blob = new Blob([JSON.stringify({ favs, recents, practice }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(exportProgressPayload(), null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'mathlab-progress.json';
+    a.download = 'calculus-progress.json';
     a.click();
     URL.revokeObjectURL(url);
   };
 
   const clearData = () => {
-    localStorage.removeItem('mathlab-favs');
-    localStorage.removeItem('mathlab-recents');
-    localStorage.removeItem('mathlab-practice');
+    clearAllLocalData();
     setFavs([]);
     setRecents([]);
     setPractice({ attempted: 0, correct: 0 });
+    setImportMsg(null);
+  };
+
+  const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const res = importProgressPayload(text);
+    setImportMsg(res.message);
+    if (res.ok) {
+      setFavs(getFavorites());
+      setRecents(getRecents());
+      setPractice(getPracticeStats());
+    }
+    e.target.value = '';
   };
 
   return (
@@ -363,7 +372,7 @@ export const ProgressDashboardClient: React.FC = () => {
                 if (!c) return null;
                 return (
                   <li key={slug}>
-                    <a href={`${BASE}calculators/${slug}/`} className="text-sm font-medium text-[var(--primary)] hover:underline">
+                    <a href={withBase(`/calculators/${slug}/`)} className="text-sm font-medium text-[var(--primary)] hover:underline">
                       {c.title}
                     </a>
                   </li>
@@ -381,7 +390,7 @@ export const ProgressDashboardClient: React.FC = () => {
             <ul className="space-y-2">
               {recents.map((r) => (
                 <li key={r.slug} className="flex items-center justify-between text-sm">
-                  <a href={`${BASE}calculators/${r.slug}/`} className="font-medium text-[var(--primary)] hover:underline">{r.title}</a>
+                  <a href={withBase(`/calculators/${r.slug}/`)} className="font-medium text-[var(--primary)] hover:underline">{r.title}</a>
                   <span className="text-xs" style={{ color: 'var(--fg-subtle)' }}>{new Date(r.ts).toLocaleDateString()}</span>
                 </li>
               ))}
@@ -390,10 +399,17 @@ export const ProgressDashboardClient: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={exportData} className="btn-secondary"><Download size={15} /> Export Progress JSON</button>
+        <label className="btn-secondary cursor-pointer">
+          Import Progress JSON
+          <input type="file" accept="application/json,.json" onChange={handleImport} className="sr-only" />
+        </label>
         <button type="button" onClick={clearData} className="btn-secondary" style={{ color: 'var(--err)' }}><Trash2 size={15} /> Clear Local Data</button>
       </div>
+      {importMsg && (
+        <p className="text-xs" style={{ color: 'var(--fg-muted)' }}>{importMsg}</p>
+      )}
     </div>
   );
 };

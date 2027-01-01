@@ -104,6 +104,7 @@ import {
 } from '@/math/algorithms/advanced';
 import { KaTeX } from '../math/KaTeX';
 import { MathChart } from '../charts/MathCharts';
+import { getFavorites, recordRecent, toggleFavorite } from '@/lib/storage';
 
 type FieldDef = {
   key: string;
@@ -709,16 +710,9 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    // Track recent calculator & favorite state
-    try {
-      const favs: string[] = JSON.parse(localStorage.getItem('mathlab-favs') || '[]');
-      setFav(favs.includes(calc.slug));
-      const recents: { slug: string; title: string; ts: number }[] = JSON.parse(localStorage.getItem('mathlab-recents') || '[]');
-      const next = [{ slug: calc.slug, title: calc.shortTitle, ts: Date.now() }, ...recents.filter((r) => r.slug !== calc.slug)].slice(0, 12);
-      localStorage.setItem('mathlab-recents', JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
+    // Track recent calculator & favorite state (migrates legacy mathlab-* keys automatically)
+    setFav(getFavorites().includes(calc.slug));
+    recordRecent(calc.slug, calc.shortTitle);
     // Auto-run default verified example immediately for instant educational value
     setResult(runSolver(calc.kind, defaults));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -736,14 +730,7 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
   };
 
   const toggleFav = () => {
-    try {
-      const favs: string[] = JSON.parse(localStorage.getItem('mathlab-favs') || '[]');
-      const next = favs.includes(calc.slug) ? favs.filter((s) => s !== calc.slug) : [...favs, calc.slug];
-      localStorage.setItem('mathlab-favs', JSON.stringify(next));
-      setFav(!fav);
-    } catch {
-      // ignore
-    }
+    setFav(toggleFavorite(calc.slug));
   };
 
   const copySummary = async () => {

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mathlab-v2.0.0';
-const BASE = '/Calculus/';
+const CACHE_NAME = 'calculus-v3.0.0';
+const BASE = '/';
 const CORE_ASSETS = [
   BASE,
   `${BASE}offline/`,

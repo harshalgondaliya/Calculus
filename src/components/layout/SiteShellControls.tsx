@@ -2,19 +2,19 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Moon, Search, Sun, Monitor, X, Menu, ArrowRight } from 'lucide-react';
 import { CALCULATORS, MODULES } from '@/content/registry';
 import { FORMULAS } from '@/content/formulas';
-
-const BASE = '/Calculus/';
+import { withBase } from '@/lib/paths';
+import { getStoredTheme, setStoredTheme, type ThemeMode } from '@/lib/storage';
 
 export const ThemeToggle: React.FC = () => {
-  const [mode, setMode] = useState<'light' | 'dark' | 'system'>('system');
+  const [mode, setMode] = useState<ThemeMode>('system');
 
   useEffect(() => {
-    const saved = (localStorage.getItem('mathlab-theme') as 'light' | 'dark' | 'system' | null) || 'system';
+    const saved = getStoredTheme();
     setMode(saved);
     applyTheme(saved);
   }, []);
 
-  const applyTheme = (next: 'light' | 'dark' | 'system') => {
+  const applyTheme = (next: ThemeMode) => {
     const root = document.documentElement;
     if (next === 'system') {
       const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -25,10 +25,10 @@ export const ThemeToggle: React.FC = () => {
   };
 
   const cycle = () => {
-    const order: ('light' | 'dark' | 'system')[] = ['light', 'dark', 'system'];
+    const order: ThemeMode[] = ['light', 'dark', 'system'];
     const next = order[(order.indexOf(mode) + 1) % order.length];
     setMode(next);
-    localStorage.setItem('mathlab-theme', next);
+    setStoredTheme(next);
     applyTheme(next);
   };
 
@@ -64,21 +64,21 @@ export const SearchPalette: React.FC = () => {
     const calcs: SearchItem[] = CALCULATORS.map((c) => ({
       title: c.title,
       subtitle: c.description,
-      href: `${BASE}calculators/${c.slug}/`,
+      href: withBase(`/calculators/${c.slug}/`),
       tag: MODULES.find((m) => m.id === c.moduleId)?.shortName || 'Tool',
       keywords: `${c.title} ${c.shortTitle} ${c.description} ${c.aliases.join(' ')}`.toLowerCase(),
     }));
     const mods: SearchItem[] = MODULES.map((m) => ({
       title: m.name,
       subtitle: m.description,
-      href: `${BASE}modules/${m.slug}/`,
+      href: withBase(`/modules/${m.slug}/`),
       tag: 'Module',
       keywords: `${m.name} ${m.shortName} ${m.description}`.toLowerCase(),
     }));
     const forms: SearchItem[] = FORMULAS.map((f) => ({
       title: f.title,
       subtitle: f.meaning,
-      href: `${BASE}formulas/#${f.id}`,
+      href: withBase(`/formulas/#${f.id}`),
       tag: 'Formula',
       keywords: `${f.title} ${f.meaning} ${f.conditions}`.toLowerCase(),
     }));
@@ -240,13 +240,13 @@ export const MobileMenu: React.FC = () => {
               </button>
             </div>
             {[
-              { label: 'Home', href: BASE },
-              { label: 'All Calculators', href: `${BASE}calculators/` },
-              { label: 'Graphing Lab', href: `${BASE}calculators/graphing-calculator/` },
-              { label: 'Formula Library', href: `${BASE}formulas/` },
-              { label: 'Practice & Quiz', href: `${BASE}practice/` },
-              { label: 'Distribution Tables', href: `${BASE}tables/` },
-              { label: 'My Progress', href: `${BASE}progress/` },
+              { label: 'Home', href: withBase('/') },
+              { label: 'All Calculators', href: withBase('/calculators/') },
+              { label: 'Graphing Lab', href: withBase('/calculators/graphing-calculator/') },
+              { label: 'Formula Library', href: withBase('/formulas/') },
+              { label: 'Practice & Quiz', href: withBase('/practice/') },
+              { label: 'Distribution Tables', href: withBase('/tables/') },
+              { label: 'My Progress', href: withBase('/progress/') },
             ].map((link) => (
               <a
                 key={link.href}
@@ -263,7 +263,7 @@ export const MobileMenu: React.FC = () => {
               {MODULES.map((m) => (
                 <a
                   key={m.id}
-                  href={`${BASE}modules/${m.slug}/`}
+                  href={withBase(`/modules/${m.slug}/`)}
                   className="block px-3 py-1.5 rounded text-sm hover:bg-[var(--bg-subtle)]"
                 >
                   {m.shortName}

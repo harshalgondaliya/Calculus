@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { MobileMenu, SearchPalette, ThemeToggle } from '../components/layout/SiteShellControls';
+import { buildCanonicalUrl, getBaseUrl } from '../lib/paths';
 
 interface Props {
   title: string;
@@ -10,17 +11,19 @@ interface Props {
 }
 
 const { title, description, canonicalPath, jsonLd } = Astro.props;
-const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const site = Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+const base = getBaseUrl();
+const site = import.meta.env.CANONICAL_SITE || Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+const canonicalBase = import.meta.env.CANONICAL_BASE || base;
 const canonical = canonicalPath
-  ? `${site}${base.replace(/\/$/, '')}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`
+  ? buildCanonicalUrl(site, canonicalBase, canonicalPath)
   : `${site}${Astro.url.pathname}`;
 
 const defaultLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'MathLab — Interactive Mathematics Platform',
-  url: `${site}${base}`,
+  name: 'calculus.',
+  description: 'Mathematics, worked out.',
+  url: buildCanonicalUrl(site, canonicalBase, '/'),
 };
 ---
 
@@ -46,7 +49,7 @@ const defaultLd = {
     <script is:inline>
       (function () {
         try {
-          var t = localStorage.getItem('mathlab-theme') || 'system';
+          var t = localStorage.getItem('calculus-theme') || localStorage.getItem('mathlab-theme') || 'system';
           var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
         } catch (e) {}
@@ -58,9 +61,8 @@ const defaultLd = {
 
     <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 backdrop-blur-sm no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href={base} class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight shrink-0">
-          <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--primary)] text-white text-base font-serif" aria-hidden="true">∫</span>
-          <span>MathLab</span>
+        <a href={base} class="flex items-center gap-2 font-serif font-bold text-xl tracking-tight shrink-0">
+          <span>calculus<span style="color: var(--accent-2)">.</span></span>
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
@@ -87,12 +89,11 @@ const defaultLd = {
     <footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)] mt-12 no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
         <div class="space-y-2">
-          <div class="flex items-center gap-2 font-extrabold text-base">
-            <span class="w-6 h-6 rounded flex items-center justify-center bg-[var(--primary)] text-white text-xs font-serif">∫</span>
-            <span>MathLab</span>
+          <div class="font-serif font-bold text-lg">
+            <span>calculus<span style="color: var(--accent-2)">.</span></span>
           </div>
           <p style="color: var(--fg-subtle)">
-            Understand mathematics instead of memorizing formulas. Open, verified, local-first computational mathematics &amp; exam preparation.
+            Mathematics, worked out. Verified, local-first calculators, derivations, and reference tables.
           </p>
         </div>
         <div class="space-y-2">
@@ -125,7 +126,7 @@ const defaultLd = {
         </div>
       </div>
       <div class="border-t border-[var(--border)] py-4 text-center text-xs" style="color: var(--fg-subtle)">
-        MathLab — Calculus &amp; Computational Mathematics Platform. All calculations run safely in your browser with zero tracking.
+        calculus. — All calculations run locally in your browser with no tracking.
       </div>
     </footer>
 

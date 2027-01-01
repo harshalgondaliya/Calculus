@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CalculatorWorkspace } from '../../components/calculators/CalculatorWorkspace';
 import { CALCULATORS, getCalculatorsByModule, getModuleById } from '../../content/registry';
 
+import { buildCanonicalUrl, getBaseUrl } from '../../lib/paths';
+
 export function getStaticPaths() {
   return CALCULATORS.map((calc) => ({ params: { slug: calc.slug }, props: { calc } }));
 }
@@ -10,8 +12,9 @@ export function getStaticPaths() {
 const { calc } = Astro.props;
 const mod = getModuleById(calc.moduleId)!;
 const related = getCalculatorsByModule(calc.moduleId).filter((c) => c.slug !== calc.slug).slice(0, 6);
-const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const site = Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+const base = getBaseUrl();
+const site = import.meta.env.CANONICAL_SITE || Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+const canonicalBase = import.meta.env.CANONICAL_BASE || base;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -20,12 +23,12 @@ const jsonLd = {
   description: calc.description,
   applicationCategory: 'EducationalApplication',
   operatingSystem: 'Any',
-  url: `${site}${base}calculators/${calc.slug}/`,
+  url: buildCanonicalUrl(site, canonicalBase, `/calculators/${calc.slug}/`),
 };
 ---
 
 <BaseLayout
-  title={`${calc.title} — Steps, Formula & Graph | MathLab`}
+  title={`${calc.title} — calculus.`}
   description={calc.description}
   canonicalPath={`/calculators/${calc.slug}/`}
   jsonLd={jsonLd}
