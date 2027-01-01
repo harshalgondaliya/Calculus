@@ -59,22 +59,22 @@ const defaultLd = {
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 backdrop-blur-sm no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <a href={base} class="flex items-center gap-2 font-serif font-bold text-xl tracking-tight shrink-0">
+    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)] no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <a href={base} class="flex items-baseline gap-1 font-serif font-bold text-[1.35rem] leading-none tracking-tight shrink-0">
           <span>calculus<span style="color: var(--accent-2)">.</span></span>
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
-          <a href={`${base}calculators/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Calculators</a>
-          <a href={`${base}calculators/graphing-calculator/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Graphing Lab</a>
-          <a href={`${base}formulas/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Formulas</a>
-          <a href={`${base}tables/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Tables</a>
-          <a href={`${base}practice/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Practice</a>
-          <a href={`${base}progress/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Progress</a>
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-0.5">
+          <a href={`${base}#subjects`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Explore</a>
+          <a href={`${base}calculators/`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Calculators</a>
+          <a href={`${base}formulas/`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Reference</a>
+          <a href={`${base}tables/`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Tables</a>
+          <a href={`${base}practice/`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Practice</a>
+          <a href={`${base}progress/`} class="px-3 py-1.5 rounded text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">Saved</a>
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <SearchPalette client:idle />
           <ThemeToggle client:idle />
           <MobileMenu client:idle />
@@ -82,51 +82,53 @@ const defaultLd = {
       </div>
     </header>
 
-    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <main id="main-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <slot />
     </main>
 
-    <footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)] mt-12 no-print">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
-        <div class="space-y-2">
-          <div class="font-serif font-bold text-lg">
+    <footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)] mt-14 no-print">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+        <div class="space-y-2.5">
+          <div class="font-serif font-bold text-lg leading-none">
             <span>calculus<span style="color: var(--accent-2)">.</span></span>
           </div>
-          <p style="color: var(--fg-subtle)">
-            Mathematics, worked out. Verified, local-first calculators, derivations, and reference tables.
+          <p class="leading-relaxed text-xs" style="color: var(--fg-subtle)">
+            A local-first computational mathematics workbook. Every solver, derivation, and table runs directly in your browser.
           </p>
         </div>
         <div class="space-y-2">
-          <div class="font-semibold">Core Modules</div>
+          <div class="font-semibold text-xs uppercase tracking-wider" style="color: var(--fg-subtle)">Subjects</div>
           <ul class="space-y-1.5" style="color: var(--fg-muted)">
             <li><a href={`${base}modules/calculus/`} class="hover:text-[var(--primary)]">Calculus</a></li>
             <li><a href={`${base}modules/linear-algebra/`} class="hover:text-[var(--primary)]">Linear Algebra</a></li>
             <li><a href={`${base}modules/numerical-methods/`} class="hover:text-[var(--primary)]">Numerical Methods</a></li>
-            <li><a href={`${base}modules/statistics/`} class="hover:text-[var(--primary)]">Statistics &amp; Correlation</a></li>
+            <li><a href={`${base}modules/statistics/`} class="hover:text-[var(--primary)]">Statistics</a></li>
             <li><a href={`${base}modules/ai-ml/`} class="hover:text-[var(--primary)]">AI &amp; ML Math</a></li>
           </ul>
         </div>
         <div class="space-y-2">
-          <div class="font-semibold">Study &amp; Reference</div>
+          <div class="font-semibold text-xs uppercase tracking-wider" style="color: var(--fg-subtle)">Reference &amp; Study</div>
           <ul class="space-y-1.5" style="color: var(--fg-muted)">
+            <li><a href={`${base}calculators/graphing-calculator/`} class="hover:text-[var(--primary)]">Graphing Lab</a></li>
             <li><a href={`${base}formulas/`} class="hover:text-[var(--primary)]">Formula Library</a></li>
             <li><a href={`${base}tables/`} class="hover:text-[var(--primary)]">Distribution Tables</a></li>
-            <li><a href={`${base}practice/`} class="hover:text-[var(--primary)]">Practice &amp; Quizzes</a></li>
-            <li><a href={`${base}progress/`} class="hover:text-[var(--primary)]">My Progress</a></li>
+            <li><a href={`${base}practice/`} class="hover:text-[var(--primary)]">Exam Practice</a></li>
+            <li><a href={`${base}progress/`} class="hover:text-[var(--primary)]">Saved Progress</a></li>
           </ul>
         </div>
         <div class="space-y-2">
-          <div class="font-semibold">Project</div>
+          <div class="font-semibold text-xs uppercase tracking-wider" style="color: var(--fg-subtle)">Project</div>
           <ul class="space-y-1.5" style="color: var(--fg-muted)">
             <li><a href={`${base}about/`} class="hover:text-[var(--primary)]">About &amp; Verification</a></li>
             <li><a href={`${base}accessibility/`} class="hover:text-[var(--primary)]">Accessibility</a></li>
             <li><a href={`${base}privacy/`} class="hover:text-[var(--primary)]">Privacy Policy</a></li>
-            <li><a href="https://github.com/harshalgondaliya/Calculus" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--primary)]">GitHub Repository ↗</a></li>
+            <li><a href="https://github.com/harshalgondaliya/Calculus" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--primary)]">GitHub Source</a></li>
+            <li><a href="https://github.com/harshalgondaliya/Calculus/issues" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--primary)]">Feedback &amp; Issues</a></li>
           </ul>
         </div>
       </div>
-      <div class="border-t border-[var(--border)] py-4 text-center text-xs" style="color: var(--fg-subtle)">
-        calculus. — All calculations run locally in your browser with no tracking.
+      <div class="border-t border-[var(--border)] py-3.5 text-center text-xs" style="color: var(--fg-subtle)">
+        calculus. — Pure browser-side computation. No ads, accounts, or analytics.
       </div>
     </footer>
 
