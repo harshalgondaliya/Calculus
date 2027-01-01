@@ -1,28 +1,42 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { chi2InvCDF, normalCDF, tInvCDF } from '../../math/core/special';
+import { chi2InvCDF, fInvCDF, normalCDF, tInvCDF } from '../../math/core/special';
 
 const zRows = Array.from({ length: 31 }, (_, i) => i / 10);
 const zCols = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09];
 const dfs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50, 100];
 const alphas = [0.10, 0.05, 0.025, 0.01, 0.005];
+const fNumDfs = [1, 2, 3, 4, 5, 6, 8, 10];
+const fDenDfs = [5, 10, 15, 20, 30, 60, 100];
 ---
 
 <BaseLayout
   title="Statistical Distribution Tables — calculus."
-  description="Accurate build-time computed Standard Normal Z, Student's t, and Chi-Square critical-value tables for exams and hypothesis testing."
+  description="Build-time computed Standard Normal Z, Student's t, Chi-Square, and F critical-value tables with reading instructions for hypothesis testing."
   canonicalPath="/tables/"
 >
   <header class="pb-6 mb-8 border-b border-[var(--border)]">
-    <h1 class="text-3xl font-extrabold">Statistical Distribution Tables</h1>
-    <p class="text-sm mt-2" style="color: var(--fg-muted)">
-      Generated precisely from our verified special-function library (Acklam normal inverse, regularized incomplete beta &amp; gamma).
+    <p class="editorial-kicker mb-1">Reference</p>
+    <h1 class="text-3xl font-bold">Statistical distribution tables</h1>
+    <p class="text-sm mt-2 max-w-2xl" style="color: var(--fg-muted)">
+      Computed at build time from the verified special-function library (Acklam normal inverse, regularized incomplete beta, and regularized incomplete gamma).
     </p>
   </header>
 
+  <section class="surface-subtle p-4 mb-8 text-sm space-y-1.5">
+    <h2 class="font-semibold text-base">How to read these tables</h2>
+    <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed" style="color: var(--fg-muted)">
+      <li><strong>Standard Normal Z:</strong> shows cumulative probability <code>Φ(z) = P(Z ≤ z)</code>. For upper-tail probability, compute <code>1 − Φ(z)</code>. For negative <code>z</code>, use symmetry <code>Φ(−z) = 1 − Φ(z)</code>.</li>
+      <li><strong>Student’s t, Chi-Square (χ²), and F:</strong> show upper-tail critical values where <code>P(Stat ≥ critical) = α</code>. For a two-tailed test at significance level <code>α</code>, look up column <code>α / 2</code>.</li>
+    </ul>
+  </section>
+
   <div class="space-y-10">
     <section class="surface-card p-5 space-y-3">
-      <h2 class="text-lg font-bold">Student's t Critical Values (Right-tail area α)</h2>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold">Student’s t critical values</h2>
+        <span class="text-xs font-mono-num" style="color: var(--fg-subtle)">Upper-tail area α = P(T ≥ t)</span>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs font-mono-num">
           <thead class="bg-[var(--bg-subtle)]">
@@ -44,7 +58,10 @@ const alphas = [0.10, 0.05, 0.025, 0.01, 0.005];
     </section>
 
     <section class="surface-card p-5 space-y-3">
-      <h2 class="text-lg font-bold">Chi-Square (χ²) Critical Values (Right-tail area α)</h2>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold">Chi-Square (χ²) critical values</h2>
+        <span class="text-xs font-mono-num" style="color: var(--fg-subtle)">Upper-tail area α = P(χ² ≥ c)</span>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs font-mono-num">
           <thead class="bg-[var(--bg-subtle)]">
@@ -66,7 +83,35 @@ const alphas = [0.10, 0.05, 0.025, 0.01, 0.005];
     </section>
 
     <section class="surface-card p-5 space-y-3">
-      <h2 class="text-lg font-bold">Standard Normal CDF Table Φ(z) = P(Z ≤ z)</h2>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold">F-Distribution critical values (α = 0.05)</h2>
+        <span class="text-xs font-mono-num" style="color: var(--fg-subtle)">Rows: df₂ (denominator) · Columns: df₁ (numerator)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono-num">
+          <thead class="bg-[var(--bg-subtle)]">
+            <tr>
+              <th class="px-3 py-2 text-left border-b border-[var(--border)]">df₂ \ df₁</th>
+              {fNumDfs.map((d1) => <th class="px-3 py-2 text-right border-b border-[var(--border)]">{d1}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {fDenDfs.map((d2) => (
+              <tr class="border-b border-[var(--border)] last:border-b-0">
+                <td class="px-3 py-1.5 font-semibold">{d2}</td>
+                {fNumDfs.map((d1) => <td class="px-3 py-1.5 text-right">{fInvCDF(0.95, d1, d2).toFixed(3)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card p-5 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-lg font-bold">Standard Normal cumulative table Φ(z)</h2>
+        <span class="text-xs font-mono-num" style="color: var(--fg-subtle)">Cumulative area P(Z ≤ z)</span>
+      </div>
       <div class="overflow-x-auto">
         <table class="w-full text-[11px] font-mono-num">
           <thead class="bg-[var(--bg-subtle)]">
