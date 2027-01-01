@@ -21,6 +21,7 @@
   "dependencies": {
     "@astrojs/react": "^4.2.1",
     "@astrojs/sitemap": "3.6.0",
+    "@fontsource-variable/inter": "^6.0.2",
     "@tailwindcss/vite": "^4.0.9",
     "astro": "^5.4.0",
     "katex": "^0.16.21",

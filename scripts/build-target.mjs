@@ -73,8 +73,8 @@ const manifest = {
   start_url: cleanBase,
   scope: cleanBase,
   display: 'standalone',
-  background_color: '#141917',
-  theme_color: '#245B48',
+  background_color: '#111113',
+  theme_color: '#2563EB',
   icons: [
     {
       src: `${cleanBase}icons/icon.svg`,

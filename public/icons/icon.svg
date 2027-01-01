@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="calculus.">
-  <rect width="64" height="64" rx="12" fill="#245B48"/>
-  <text x="27" y="45" text-anchor="middle" fill="#F7F6F2" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" letter-spacing="-1">c</text>
-  <circle cx="46" cy="41.5" r="4.5" fill="#E4A46D"/>
+  <rect width="64" height="64" rx="14" fill="#2563EB"/>
+  <text x="27" y="45" text-anchor="middle" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="600" letter-spacing="-1">c</text>
+  <circle cx="45.5" cy="41.5" r="4" fill="#DBEAFE"/>
 </svg>
