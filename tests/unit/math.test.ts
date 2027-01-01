@@ -48,10 +48,12 @@ import {
   bayesTheorem,
   continuousDistribution,
   discreteDistribution,
+  hypergeometricDistribution,
 } from '@/math/algorithms/probability';
 import {
   averageRanks,
   chiSquareGoF,
+  chiSquareIndependence,
   confidenceInterval,
   descriptiveStats,
   fVarianceTest,
@@ -59,11 +61,16 @@ import {
   oneSampleTTest,
   oneSampleZTest,
   oneWayANOVA,
+  pairedTTest,
   pearsonCorrelation,
   proportionZTest,
   spearmanCorrelation,
   welchTTest,
 } from '@/math/algorithms/statistics';
+import { FORMULAS } from '@/content/formulas';
+import { PRACTICE_QUESTIONS } from '@/content/questions';
+import { CALCULATORS, MODULES } from '@/content/registry';
+import { buildCanonicalUrl, normalizeBase, withBase } from '@/lib/paths';
 import {
   dftAnalyzer,
   gradientDescent1D,
@@ -331,5 +338,89 @@ describe('ODE, OR, Discrete, Transforms & AI/ML Math', () => {
     expect(markovChainSolver([[0.5, 0.5], [0.5, 0.5]], [1, 0], 5).data?.stationary[0]).toBeCloseTo(0.5, 6);
     expect(pca2D([1, 2, 3], [2, 4, 6]).data?.varianceRatio[0]).toBeCloseTo(1, 5);
     expect(lossFunctions([1, 2, 3], [1, 2, 3]).data?.mse).toBe(0);
+  });
+});
+
+describe('Parser Edge Cases, New Solvers & Platform Integrity', () => {
+  it('enforces operator precedence, right-associativity, and length limits', () => {
+    expect(evaluateArithmetic('-2^2').data?.value).toBe(-4);
+    expect(evaluateArithmetic('(-2)^2').data?.value).toBe(4);
+    expect(evaluateArithmetic('2^3^2').data?.value).toBe(512);
+    expect(evaluateArithmetic('2*(3+(4*2))').data?.value).toBe(22);
+    expect(evaluateArithmetic('1'.repeat(260)).status).toBe('error');
+    const c = evaluateArithmetic('sqrt(-1)');
+    expect(['error', 'undefined']).toContain(c.status);
+  });
+
+  it('computes hypergeometric probabilities and guards invalid bounds', () => {
+    // 5-card hand from 52-card deck with 13 hearts: P(X = 2 hearts)
+    const exactExpected = (78 * 9139) / 2598960;
+    const res = hypergeometricDistribution(52, 13, 5, 2, 'eq');
+    expect(res.status).toBe('ok');
+    expect(res.data?.probability).toBeCloseTo(exactExpected, 6);
+    expect(hypergeometricDistribution(52, 13, 5, 5, 'le').data?.probability).toBeCloseTo(1, 6);
+    expect(hypergeometricDistribution(10, 12, 3, 1, 'eq').status).toBe('error');
+    expect(hypergeometricDistribution(10, 4, 15, 1, 'eq').status).toBe('error');
+  });
+
+  it('verifies paired t-test on matched samples and guards edge cases', () => {
+    const res = pairedTTest([82, 85, 79, 90, 88, 76], [78, 81, 77, 84, 83, 74], 0.05, 'two');
+    expect(res.status).toBe('ok');
+    expect(res.data?.df).toBe(5);
+    expect(res.data?.statistic).toBeGreaterThan(4);
+    expect(res.data?.reject).toBe(true);
+    expect(pairedTTest([1, 2], [1, 2, 3]).status).toBe('error');
+    expect(pairedTTest([5, 6, 7], [4, 5, 6]).status).toBe('error');
+  });
+
+  it('verifies chi-square independence and warns on low expected counts', () => {
+    const res = chiSquareIndependence([[30, 10], [15, 25]], 0.05);
+    expect(res.status).toBe('ok');
+    expect(res.data?.df).toBe(1);
+    expect(res.data?.statistic).toBeCloseTo(11.42857, 4);
+    expect(res.data?.reject).toBe(true);
+
+    const lowExp = chiSquareIndependence([[2, 1], [1, 2]], 0.05);
+    expect(lowExp.status).toBe('warning');
+    expect(lowExp.warnings.length).toBeGreaterThan(0);
+
+    expect(chiSquareIndependence([[-1, 5], [3, 4]]).status).toBe('error');
+  });
+
+  it('normalizes base paths and canonical URLs for both hosts', () => {
+    expect(normalizeBase('/')).toBe('/');
+    expect(normalizeBase('/Calculus')).toBe('/Calculus/');
+    expect(normalizeBase('Calculus/')).toBe('/Calculus/');
+    expect(withBase('/calculators/matrix-inverse/', '/')).toBe('/calculators/matrix-inverse/');
+    expect(withBase('/calculators/matrix-inverse/', '/Calculus')).toBe('/Calculus/calculators/matrix-inverse/');
+    expect(buildCanonicalUrl('https://harshalgondaliya.github.io', '/Calculus', '/formulas/')).toBe(
+      'https://harshalgondaliya.github.io/Calculus/formulas/'
+    );
+    expect(buildCanonicalUrl('https://example.vercel.app/', '/', '/formulas/')).toBe(
+      'https://example.vercel.app/formulas/'
+    );
+  });
+
+  it('keeps registry, formulas, and practice questions internally consistent', () => {
+    const modIds = new Set(MODULES.map((m) => m.id));
+    const slugs = CALCULATORS.map((c) => c.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const c of CALCULATORS) {
+      expect(modIds.has(c.moduleId)).toBe(true);
+    }
+    const slugSet = new Set(slugs);
+    for (const f of FORMULAS) {
+      expect(modIds.has(f.moduleId)).toBe(true);
+      if (f.calculatorSlug) expect(slugSet.has(f.calculatorSlug)).toBe(true);
+    }
+    const qIds = PRACTICE_QUESTIONS.map((q) => q.id);
+    expect(new Set(qIds).size).toBe(qIds.length);
+    for (const q of PRACTICE_QUESTIONS) {
+      expect(modIds.has(q.moduleId)).toBe(true);
+      expect(q.hints.length).toBeGreaterThanOrEqual(3);
+      if (q.type === 'mcq') {
+        expect(q.options?.includes(String(q.answer))).toBe(true);
+      }
+    }
   });
 });
