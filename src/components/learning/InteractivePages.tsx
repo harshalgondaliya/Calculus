@@ -19,6 +19,47 @@ import {
   setPracticeStats,
 } from '@/lib/storage';
 
+export const RecentToolsStrip: React.FC = () => {
+  const [recents, setRecents] = useState<{ slug: string; title: string; ts: number }[]>([]);
+  const [favs, setFavs] = useState<string[]>([]);
+
+  useEffect(() => {
+    setRecents(getRecents().slice(0, 4));
+    setFavs(getFavorites().slice(0, 4));
+  }, []);
+
+  if (recents.length === 0 && favs.length === 0) return null;
+
+  return (
+    <div className="pt-4 mt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+      {favs.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono-num uppercase tracking-wider" style={{ color: 'var(--fg-subtle)' }}>Saved:</span>
+          {favs.map((slug) => {
+            const c = CALCULATORS.find((x) => x.slug === slug);
+            if (!c) return null;
+            return (
+              <a key={slug} href={withBase(`/calculators/${slug}/`)} className="font-medium underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]">
+                {c.shortTitle}
+              </a>
+            );
+          })}
+        </div>
+      )}
+      {recents.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono-num uppercase tracking-wider" style={{ color: 'var(--fg-subtle)' }}>Recent:</span>
+          {recents.map((r) => (
+            <a key={r.slug} href={withBase(`/calculators/${r.slug}/`)} className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]" style={{ color: 'var(--fg-muted)' }}>
+              {r.title}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const HeroPreviewWidget: React.FC = () => {
   const [tab, setTab] = useState<'nr' | 'int' | 'norm' | 'gd'>('nr');
   const [param, setParam] = useState(1.5);
@@ -31,9 +72,9 @@ export const HeroPreviewWidget: React.FC = () => {
   }, [tab, param]);
 
   return (
-    <div className="surface-card p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
+    <div className="surface-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+        <div className="flex flex-wrap gap-1">
           {[
             { id: 'nr', label: 'Newton-Raphson', def: 1.5 },
             { id: 'int', label: "Simpson's 1/3", def: 4 },
@@ -43,36 +84,39 @@ export const HeroPreviewWidget: React.FC = () => {
             <button
               key={t.id}
               type="button"
-              onClick={() => { setTab(t.id as any); setParam(t.def); }}
-              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                tab === t.id ? 'bg-[var(--primary)] text-white' : 'bg-[var(--bg-subtle)] text-[var(--fg-muted)] hover:bg-[var(--border)]'
+              onClick={() => { setTab(t.id as 'nr' | 'int' | 'norm' | 'gd'); setParam(t.def); }}
+              className={`px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
+                tab === t.id ? 'bg-[var(--bg-elevated)] text-[var(--primary)] border border-[var(--border-strong)]' : 'text-[var(--fg-muted)] hover:text-[var(--fg)] border border-transparent'
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <span className="text-[11px] font-mono-num" style={{ color: 'var(--fg-subtle)' }}>LIVE</span>
+        <span className="text-[10px] font-mono-num uppercase tracking-wider" style={{ color: 'var(--accent-2)' }}>Interactive</span>
       </div>
 
-      {preview.plot && <MathChart plot={preview.plot} height={220} />}
+      <div className="p-4 space-y-3">
+        {preview.plot && <MathChart plot={preview.plot} height={225} />}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-        <label className="flex items-center gap-2 flex-1">
-          <span style={{ color: 'var(--fg-muted)' }}>
-            {tab === 'nr' ? `x₀ = ${param.toFixed(1)}` : tab === 'int' ? `n = ${Math.max(2, Math.round(param) * 2)}` : tab === 'norm' ? `z = ${param.toFixed(2)}` : `start x₀ = ${param.toFixed(1)}`}
-          </span>
-          <input
-            type="range"
-            className="flex-1 accent-[var(--primary)]"
-            min={tab === 'int' ? 1 : tab === 'norm' ? -3 : 0.4}
-            max={tab === 'int' ? 10 : tab === 'norm' ? 3 : 4}
-            step={tab === 'int' ? 1 : 0.1}
-            value={param}
-            onChange={(e) => setParam(Number(e.target.value))}
-          />
-        </label>
-        <span className="font-mono-num font-semibold">{preview.summary}</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs pt-2 border-t border-[var(--border)]">
+          <label className="flex items-center gap-2.5 flex-1">
+            <span className="font-mono-num whitespace-nowrap" style={{ color: 'var(--fg-muted)' }}>
+              {tab === 'nr' ? `x₀ = ${param.toFixed(1)}` : tab === 'int' ? `n = ${Math.max(2, Math.round(param) * 2)}` : tab === 'norm' ? `z = ${param.toFixed(2)}` : `x₀ = ${param.toFixed(1)}`}
+            </span>
+            <input
+              type="range"
+              className="flex-1 accent-[var(--primary)]"
+              min={tab === 'int' ? 1 : tab === 'norm' ? -3 : 0.4}
+              max={tab === 'int' ? 10 : tab === 'norm' ? 3 : 4}
+              step={tab === 'int' ? 1 : 0.1}
+              value={param}
+              onChange={(e) => setParam(Number(e.target.value))}
+              aria-label="Adjust preview parameter"
+            />
+          </label>
+          <span className="font-mono-num font-semibold" style={{ color: 'var(--fg)' }}>{preview.summary}</span>
+        </div>
       </div>
     </div>
   );

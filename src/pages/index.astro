@@ -1,51 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { HeroPreviewWidget } from '../components/learning/InteractivePages';
+import { HeroPreviewWidget, RecentToolsStrip } from '../components/learning/InteractivePages';
 import { CALCULATORS, MODULES, getModuleCount } from '../content/registry';
+import { FORMULAS } from '../content/formulas';
+import { PRACTICE_QUESTIONS } from '../content/questions';
+import { getBaseUrl } from '../lib/paths';
 
-const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const base = getBaseUrl();
 const totalTools = CALCULATORS.length;
 const totalModules = MODULES.length;
 
-const quickTools = [
-  { label: 'Derivative Solver', slug: 'derivative-calculator', sym: "f'(x)" },
-  { label: 'Integral Solver', slug: 'integral-calculator', sym: '∫' },
+const commonTools = [
+  { label: 'Derivatives', slug: 'derivative-calculator', sym: "f′(x)" },
+  { label: 'Integrals', slug: 'integral-calculator', sym: '∫ dx' },
   { label: 'Matrix Inverse', slug: 'matrix-inverse', sym: 'A⁻¹' },
-  { label: 'Gauss-Jordan Solver', slug: 'gauss-jordan-linear', sym: 'Ax=b' },
-  { label: 'Graphing Lab', slug: 'graphing-calculator', sym: 'y=f(x)' },
+  { label: 'Gauss-Jordan', slug: 'gauss-jordan-linear', sym: 'Ax = b' },
+  { label: 'Graphing Lab', slug: 'graphing-calculator', sym: 'y = f(x)' },
   { label: 'Descriptive Stats', slug: 'descriptive-statistics', sym: 'x̄, s' },
 ];
 
 const pathways = [
-  { name: 'Engineering Math', desc: 'Calculus, multivariable gradients, matrices, ODEs, transforms, and optimization.', filter: 'Engineering Math' },
-  { name: 'Numerical Methods', desc: 'Root finding, interpolation, finite differences, quadrature, and iterative linear solvers.', filter: 'Numerical Methods' },
-  { name: 'Exam Prep', desc: 'University exam staples with step-by-step derivations, tables, and formula sheets.', filter: 'Exam Prep' },
-  { name: 'AI & ML Math', desc: 'Linear algebra, probability, entropy, KL divergence, softmax, gradient descent, and PCA.', filter: 'AI & ML Math' },
-  { name: 'CS Math', desc: 'Sets, logic truth tables, graphs, Dijkstra shortest paths, and discrete foundations.', filter: 'CS Math' },
+  { name: 'Engineering Mathematics', desc: 'Calculus, gradients, linear systems, ODEs, transforms, and optimization.', filter: 'Engineering Math' },
+  { name: 'Numerical Methods', desc: 'Root finding, interpolation, finite differences, quadrature, and iterative solvers.', filter: 'Numerical Methods' },
+  { name: 'Exam Preparation', desc: 'Step-by-step derivations, distribution tables, formula sheets, and graded practice.', filter: 'Exam Prep' },
+  { name: 'CS & Discrete Math', desc: 'Set operations, truth tables, shortest-path graphs, and linear optimization.', filter: 'CS Math' },
+  { name: 'AI & ML Foundations', desc: 'Matrix factorizations, probability, entropy, KL divergence, softmax, gradient descent, and PCA.', filter: 'AI & ML Math' },
 ];
 ---
 
 <BaseLayout
   title="calculus. — Mathematics, worked out."
-  description={`Explore ${totalTools} verified mathematical calculators across ${totalModules} modules: calculus, linear algebra, numerical methods, probability, statistics, hypothesis testing, optimization, and AI/ML math.`}
+  description={`A local-first computational mathematics workbook with ${totalTools} verified calculators across ${totalModules} subjects: calculus, linear algebra, numerical methods, probability, statistics, hypothesis testing, optimization, and AI/ML math.`}
   canonicalPath="/"
 >
-  <!-- Hero -->
-  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-12 border-b border-[var(--border)]">
-    <div class="lg:col-span-6 space-y-5">
-      <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
-        {totalTools} Verified Tools • {totalModules} Modules • 100% Local-First
-      </div>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
-        Understand mathematics, don’t just memorize formulas.
+  <!-- Editorial Hero -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-10 sm:pb-12 section-rule">
+    <div class="lg:col-span-6 space-y-5 pt-1">
+      <p class="editorial-kicker">Computational Mathematics Workbook</p>
+      <h1 class="text-4xl sm:text-[2.85rem] font-bold leading-[1.12] tracking-tight">
+        Mathematics, worked out<span style="color: var(--accent-2)">.</span>
       </h1>
-      <p class="text-base sm:text-lg leading-relaxed" style="color: var(--fg-muted)">
-        Step-by-step solvers, safe symbolic parsing, verified numerical algorithms, interactive visualizations, formula sheets, and exam practice—built for engineering, calculus, statistics, and AI/ML learners.
+      <p class="text-[0.98rem] sm:text-base leading-relaxed max-w-xl" style="color: var(--fg-muted)">
+        {totalTools} browser-based calculators across {totalModules} subjects. Each solver checks its inputs, writes out the intermediate steps in textbook notation, plots the geometry, and verifies the result where an independent check exists.
       </p>
-      <div class="flex flex-wrap gap-3 pt-1">
-        <a href={`${base}calculators/`} class="btn-primary">Explore All {totalTools} Calculators</a>
-        <a href={`${base}practice/`} class="btn-secondary">Start Practice Quiz</a>
-        <a href={`${base}formulas/`} class="btn-secondary">Formula Library</a>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a href={`${base}calculators/`} class="btn-primary">Browse calculators</a>
+        <a href={`${base}formulas/`} class="btn-secondary">Formula reference</a>
+        <a href={`${base}practice/`} class="btn-secondary">Practice problems</a>
+      </div>
+      <div class="pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono-num" style="color: var(--fg-subtle)">
+        <span>{totalTools} calculators</span>
+        <span>{FORMULAS.length} formulas</span>
+        <span>{PRACTICE_QUESTIONS.length} practice problems</span>
+        <span>No eval() · No tracking</span>
       </div>
     </div>
     <div class="lg:col-span-6">
@@ -54,46 +61,59 @@ const pathways = [
   </section>
 
   <!-- Quick Workspace -->
-  <section class="py-10 border-b border-[var(--border)] space-y-4">
-    <div class="flex items-center justify-between gap-2">
-      <h2 class="text-xl font-bold">Quick Mathematics Workspace</h2>
-      <a href={`${base}calculators/`} class="text-sm font-semibold text-[var(--primary)] hover:underline">View all →</a>
+  <section class="py-8 section-rule">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+      <h2 class="text-lg font-bold">Direct entry points</h2>
+      <a href={`${base}calculators/`} class="text-xs font-medium text-[var(--primary)] hover:underline">Full directory →</a>
     </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-      {quickTools.map((t) => (
-        <a href={`${base}calculators/${t.slug}/`} class="surface-card p-4 text-center hover:border-[var(--primary)] transition-colors group">
-          <div class="text-xl font-bold font-serif mb-1 text-[var(--primary)] group-hover:scale-105 transition-transform">{t.sym}</div>
-          <div class="text-xs font-semibold">{t.label}</div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+      {commonTools.map((t) => (
+        <a
+          href={`${base}calculators/${t.slug}/`}
+          class="group border border-[var(--border)] bg-[var(--bg-elevated)] rounded px-3.5 py-3 flex flex-col gap-1 hover:border-[var(--primary)] transition-colors"
+        >
+          <span class="font-serif text-lg leading-tight" style="color: var(--primary)">{t.sym}</span>
+          <span class="text-xs font-medium">{t.label}</span>
         </a>
       ))}
     </div>
+    <RecentToolsStrip client:idle />
   </section>
 
-  <!-- Subject Explorer -->
-  <section class="py-10 border-b border-[var(--border)] space-y-5">
-    <div>
-      <h2 class="text-2xl font-bold">Explore {totalModules} Mathematics Modules</h2>
-      <p class="text-sm mt-1" style="color: var(--fg-muted)">Calculator counts are computed directly from the verified tool registry.</p>
+  <!-- Numbered Subject Index -->
+  <section id="subjects" class="py-10 section-rule scroll-mt-16">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+      <div>
+        <p class="editorial-kicker mb-1">Index of Subjects</p>
+        <h2 class="text-2xl sm:text-3xl font-bold">{totalModules} modules, numbered by curriculum order</h2>
+      </div>
+      <span class="text-xs" style="color: var(--fg-subtle)">Select a subject to inspect its tools</span>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {MODULES.map((m) => {
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-[var(--border)]">
+      {MODULES.map((m, idx) => {
         const count = getModuleCount(m.id);
+        const num = String(idx + 1).padStart(2, '0');
         return (
-          <a href={`${base}modules/${m.slug}/`} class="surface-card p-5 flex flex-col gap-3 hover:border-[var(--primary)] transition-colors">
-            <div class="flex items-start justify-between gap-2">
-              <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base font-serif text-white shrink-0" style={`background:${m.color}`}>
-                {m.symbol}
+          <a
+            href={`${base}modules/${m.slug}/`}
+            class="group py-4 border-b border-[var(--border)] flex items-start gap-4 hover:bg-[var(--bg-elevated)] px-2 -mx-2 transition-colors rounded-sm"
+          >
+            <span class="font-mono-num text-xs pt-1 w-6 shrink-0" style="color: var(--accent-2)">{num}</span>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-base font-semibold group-hover:text-[var(--primary)] transition-colors">
+                  {m.name}
+                </h3>
+                <span class="font-serif text-sm shrink-0" style="color: var(--fg-subtle)" aria-hidden="true">{m.symbol}</span>
               </div>
-              <div class="flex items-center gap-1.5 text-[11px] font-semibold">
-                <span class="px-2 py-0.5 rounded bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">{m.difficulty}</span>
-                <span class="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]">{count} {count === 1 ? 'tool' : 'tools'}</span>
+              <p class="text-xs leading-relaxed" style="color: var(--fg-muted)">{m.description}</p>
+              <div class="flex items-center gap-3 pt-0.5 text-[11px] font-mono-num" style="color: var(--fg-subtle)">
+                <span>{count} {count === 1 ? 'tool' : 'tools'}</span>
+                <span>·</span>
+                <span>{m.difficulty}</span>
               </div>
             </div>
-            <div>
-              <h3 class="text-base font-bold">{m.name}</h3>
-              <p class="text-sm mt-1" style="color: var(--fg-muted)">{m.description}</p>
-            </div>
-            <div class="text-xs font-semibold text-[var(--primary)] mt-auto">Open module →</div>
           </a>
         );
       })}
@@ -101,18 +121,19 @@ const pathways = [
   </section>
 
   <!-- Learning Pathways -->
-  <section class="py-10 border-b border-[var(--border)] space-y-5">
-    <h2 class="text-2xl font-bold">Learning Pathways</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <section class="py-10 section-rule">
+    <p class="editorial-kicker mb-1">Study Paths</p>
+    <h2 class="text-2xl font-bold mb-5">Grouped by coursework</h2>
+    <div class="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
       {pathways.map((p) => {
         const mods = MODULES.filter((m) => m.pathway.includes(p.filter));
         return (
-          <div class="surface-card p-5 space-y-3">
-            <h3 class="text-base font-bold">{p.name}</h3>
-            <p class="text-sm" style="color: var(--fg-muted)">{p.desc}</p>
-            <div class="flex flex-wrap gap-1.5 pt-1">
+          <div class="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-baseline">
+            <h3 class="md:col-span-3 text-sm font-semibold">{p.name}</h3>
+            <p class="md:col-span-4 text-xs leading-relaxed" style="color: var(--fg-muted)">{p.desc}</p>
+            <div class="md:col-span-5 flex flex-wrap gap-x-3 gap-y-1 text-xs">
               {mods.map((m) => (
-                <a href={`${base}modules/${m.slug}/`} class="text-xs px-2 py-1 rounded bg-[var(--bg-subtle)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] transition-colors">
+                <a href={`${base}modules/${m.slug}/`} class="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]">
                   {m.shortName}
                 </a>
               ))}
@@ -123,22 +144,28 @@ const pathways = [
     </div>
   </section>
 
-  <!-- Practice & Revision -->
-  <section class="py-10 grid grid-cols-1 md:grid-cols-3 gap-4">
-    <a href={`${base}formulas/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
-      <div class="text-sm font-bold text-[var(--primary)]">Formula Library</div>
-      <h3 class="text-lg font-bold">Searchable KaTeX Reference Sheets</h3>
-      <p class="text-sm" style="color: var(--fg-muted)">Copy LaTeX, review conditions of applicability, and print clean exam sheets.</p>
+  <!-- Reference & Practice Row -->
+  <section class="py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <a href={`${base}formulas/`} class="group space-y-1.5 border-l-2 pl-4 transition-colors" style="border-left-color: var(--primary)">
+      <div class="editorial-kicker">Reference</div>
+      <h3 class="text-lg font-serif font-bold group-hover:text-[var(--primary)]">Formula library</h3>
+      <p class="text-xs leading-relaxed" style="color: var(--fg-muted)">
+        Typeset equations with variable definitions, applicability conditions, one-click LaTeX copy, and print layouts.
+      </p>
     </a>
-    <a href={`${base}practice/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
-      <div class="text-sm font-bold text-[var(--primary)]">Practice Mode</div>
-      <h3 class="text-lg font-bold">Progressive 4-Step Hints</h3>
-      <p class="text-sm" style="color: var(--fg-muted)">Verified MCQ and numerical questions covering core exam traps and edge cases.</p>
+    <a href={`${base}tables/`} class="group space-y-1.5 border-l-2 pl-4 transition-colors" style="border-left-color: var(--accent-2)">
+      <div class="editorial-kicker">Statistics</div>
+      <h3 class="text-lg font-serif font-bold group-hover:text-[var(--primary)]">Distribution tables</h3>
+      <p class="text-xs leading-relaxed" style="color: var(--fg-muted)">
+        Standard Normal Z, Student’s t, and Chi-Square critical values computed at build time from the special-function library.
+      </p>
     </a>
-    <a href={`${base}tables/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
-      <div class="text-sm font-bold text-[var(--primary)]">Statistical Tables</div>
-      <h3 class="text-lg font-bold">Z, t, and χ² Reference Tables</h3>
-      <p class="text-sm" style="color: var(--fg-muted)">Computed precisely at build time from our verified special-function implementations.</p>
+    <a href={`${base}practice/`} class="group space-y-1.5 border-l-2 pl-4 transition-colors" style="border-left-color: var(--border-strong)">
+      <div class="editorial-kicker">Exam Prep</div>
+      <h3 class="text-lg font-serif font-bold group-hover:text-[var(--primary)]">Guided practice</h3>
+      <p class="text-xs leading-relaxed" style="color: var(--fg-muted)">
+        Original numeric and multiple-choice problems with four-step progressive hints and worked derivations.
+      </p>
     </a>
   </section>
 </BaseLayout>
