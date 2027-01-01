@@ -44,20 +44,22 @@ rmSync(distDir, { recursive: true, force: true });
 
 console.log(`Building for target="${target}" site="${cleanSite}" base="${cleanBase}" canonical="${canonicalSite}${canonicalBase}"`);
 
-const result = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['astro', 'build'],
-  {
-    stdio: 'inherit',
-    env: {
-      ...process.env,
-      ASTRO_SITE: cleanSite,
-      ASTRO_BASE: cleanBase,
-      CANONICAL_SITE: canonicalSite,
-      CANONICAL_BASE: canonicalBase,
-    },
-  }
-);
+const astroBin = resolve(process.cwd(), 'node_modules/astro/astro.js');
+const result = spawnSync(process.execPath, [astroBin, 'build'], {
+  stdio: 'inherit',
+  env: {
+    ...process.env,
+    ASTRO_SITE: cleanSite,
+    ASTRO_BASE: cleanBase,
+    CANONICAL_SITE: canonicalSite,
+    CANONICAL_BASE: canonicalBase,
+  },
+});
+
+if (result.error) {
+  console.error(result.error);
+  process.exit(1);
+}
 
 if (result.status !== 0) {
   process.exit(result.status ?? 1);
