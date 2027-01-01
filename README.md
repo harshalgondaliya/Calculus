@@ -35,7 +35,7 @@ Each calculator pairs inputs with its formula, worked intermediate steps, verifi
 
 - **Safe expression engine:** Custom recursive-descent AST parser (`src/math/expression-parser/index.ts`) with strict allowlists and complexity limits (`MAX_LENGTH = 250`, `MAX_DEPTH = 24`, `MAX_NODES = 256`). Zero `eval()` or `new Function()`.
 - **Self-hosted math typography:** KaTeX CSS and fonts are bundled locally with `trust: false` and work offline in PWA mode.
-- **Editorial design system:** Warm paper light palette (`#F7F6F2`, `#245B48`, `#B66A36`) and slate dark palette (`#141917`, `#8DC8AC`, `#E4A46D`) with serif headings, tabular numerals, hairline borders, and reduced-motion support.
+- **Typography & palette:** Self-hosted `Inter Variable` with optical sizing and KaTeX native math fonts on a calm neutral palette (`#FAFAFA` / `#2563EB` light, `#111113` / `#93B4FF` dark), tabular numerals, subtle borders, and reduced-motion support.
 - **Local-first state with migration:** Favorites, recents, theme preference, and practice progress stay in `localStorage` under `calculus-*` keys, automatically migrating any prior `mathlab-*` data. JSON export and import let you move saved data between GitHub Pages and Vercel.
 - **Legacy URL preservation:** All 14 original HTML paths emit redirect stubs adapted to the active deployment base path.
 
