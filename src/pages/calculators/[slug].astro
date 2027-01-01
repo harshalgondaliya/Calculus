@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CalculatorWorkspace } from '../../components/calculators/CalculatorWorkspace';
 import { CALCULATORS, getCalculatorsByModule, getModuleById } from '../../content/registry';
-
 import { buildCanonicalUrl, getBaseUrl } from '../../lib/paths';
 
 export function getStaticPaths() {
@@ -33,36 +32,29 @@ const jsonLd = {
   canonicalPath={`/calculators/${calc.slug}/`}
   jsonLd={jsonLd}
 >
-  <nav aria-label="Breadcrumb" class="text-xs mb-5 flex flex-wrap items-center gap-2 no-print" style="color: var(--fg-subtle)">
+  <nav aria-label="Breadcrumb" class="text-[13px] mb-4 flex flex-wrap items-center gap-2 no-print" style="color: var(--fg-subtle)">
     <a href={base} class="hover:text-[var(--primary)]">Home</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <a href={`${base}modules/${mod.slug}/`} class="hover:text-[var(--primary)]">{mod.shortName}</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <span>{calc.shortTitle}</span>
   </nav>
 
-  <header class="mb-6 space-y-2">
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">{mod.shortName}</span>
-      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">{calc.difficulty}</span>
-      {calc.legacy && (
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--ok-soft)] text-[var(--ok)]">Repaired &amp; Upgraded from v1</span>
-      )}
-    </div>
-    <h1 class="text-2xl sm:text-3xl font-extrabold">{calc.title}</h1>
-    <p class="text-sm sm:text-base max-w-3xl" style="color: var(--fg-muted)">{calc.description}</p>
+  <header class="mb-7 space-y-1.5 reading-width">
+    <h1>{calc.title}</h1>
+    <p class="text-base" style="color: var(--fg-muted)">{calc.description}</p>
   </header>
 
   <CalculatorWorkspace client:load calc={calc} />
 
   {related.length > 0 && (
-    <section class="mt-12 pt-8 border-t border-[var(--border)] no-print">
-      <h2 class="text-lg font-bold mb-4">Related {mod.shortName} Tools</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <section class="mt-14 pt-8 border-t border-[var(--border)] no-print">
+      <h2 class="mb-4">More in {mod.shortName}</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
         {related.map((r) => (
-          <a href={`${base}calculators/${r.slug}/`} class="surface-card p-4 hover:border-[var(--primary)] transition-colors">
-            <div class="font-semibold text-sm">{r.title}</div>
-            <p class="text-xs mt-1" style="color: var(--fg-subtle)">{r.description}</p>
+          <a href={`${base}calculators/${r.slug}/`} class="group py-3 border-b border-[var(--border)] block">
+            <div class="text-sm font-medium text-[var(--fg)] group-hover:text-[var(--primary)] transition-colors">{r.title}</div>
+            <p class="text-[13px] mt-0.5 leading-snug" style="color: var(--fg-subtle)">{r.description}</p>
           </a>
         ))}
       </div>

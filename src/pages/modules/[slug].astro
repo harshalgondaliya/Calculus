@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { MODULES, getCalculatorsByModule } from '../../content/registry';
+import { getBaseUrl } from '../../lib/paths';
 
 export function getStaticPaths() {
   return MODULES.map((m) => ({ params: { slug: m.slug }, props: { mod: m } }));
@@ -8,7 +9,7 @@ export function getStaticPaths() {
 
 const { mod } = Astro.props;
 const tools = getCalculatorsByModule(mod.id);
-const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const base = getBaseUrl();
 ---
 
 <BaseLayout
@@ -16,36 +17,30 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   description={mod.description}
   canonicalPath={`/modules/${mod.slug}/`}
 >
-  <nav aria-label="Breadcrumb" class="text-xs mb-6 flex items-center gap-2" style="color: var(--fg-subtle)">
+  <nav aria-label="Breadcrumb" class="text-[13px] mb-5 flex items-center gap-2" style="color: var(--fg-subtle)">
     <a href={base} class="hover:text-[var(--primary)]">Home</a>
-    <span>/</span>
+    <span aria-hidden="true">/</span>
     <span>{mod.name}</span>
   </nav>
 
-  <div class="flex flex-wrap items-center gap-4 pb-6 mb-8 border-b border-[var(--border)]">
-    <div class="w-14 h-14 rounded-xl flex items-center justify-center text-white text-2xl font-bold font-serif shrink-0" style={`background:${mod.color}`}>
-      {mod.symbol}
-    </div>
-    <div>
-      <div class="flex items-center gap-2 mb-1">
-        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--bg-subtle)]">{mod.difficulty}</span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]">{tools.length} verified tools</span>
-      </div>
-      <h1 class="text-3xl font-extrabold">{mod.name}</h1>
-      <p class="text-sm mt-1" style="color: var(--fg-muted)">{mod.description}</p>
-    </div>
-  </div>
+  <header class="pb-6 mb-6 border-b border-[var(--border)] space-y-2 reading-width">
+    <h1>{mod.name}</h1>
+    <p class="text-base" style="color: var(--fg-muted)">{mod.description}</p>
+    <p class="text-[13px] font-mono-num" style="color: var(--fg-subtle)">
+      {tools.length} {tools.length === 1 ? 'calculator' : 'calculators'} · {mod.difficulty}
+    </p>
+  </header>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10">
     {tools.map((c) => (
-      <a href={`${base}calculators/${c.slug}/`} class="surface-card p-5 flex flex-col gap-2 hover:border-[var(--primary)] transition-colors">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">{c.difficulty}</span>
-          {c.legacy && <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--ok-soft)] text-[var(--ok)]">Upgraded</span>}
+      <a
+        href={`${base}calculators/${c.slug}/`}
+        class="group py-4 border-b border-[var(--border)] block"
+      >
+        <div class="text-base font-medium text-[var(--fg)] group-hover:text-[var(--primary)] transition-colors">
+          {c.title}
         </div>
-        <h2 class="text-base font-bold">{c.title}</h2>
-        <p class="text-sm" style="color: var(--fg-muted)">{c.description}</p>
-        <span class="text-xs font-semibold text-[var(--primary)] mt-auto pt-2">Open calculator →</span>
+        <p class="text-sm mt-1 leading-relaxed" style="color: var(--fg-muted)">{c.description}</p>
       </a>
     ))}
   </div>
