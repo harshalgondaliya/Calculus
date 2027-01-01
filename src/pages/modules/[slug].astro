@@ -23,9 +23,9 @@ const base = getBaseUrl();
     <span>{mod.name}</span>
   </nav>
 
-  <header class="pb-6 mb-6 border-b border-[var(--border)] space-y-2 reading-width">
+  <header class="pb-6 mb-6 border-b border-[var(--border)] space-y-2">
     <h1>{mod.name}</h1>
-    <p class="text-base" style="color: var(--fg-muted)">{mod.description}</p>
+    <p class="text-base reading-width" style="color: var(--fg-muted)">{mod.description}</p>
     <p class="text-[13px] font-mono-num" style="color: var(--fg-subtle)">
       {tools.length} {tools.length === 1 ? 'calculator' : 'calculators'} · {mod.difficulty}
     </p>

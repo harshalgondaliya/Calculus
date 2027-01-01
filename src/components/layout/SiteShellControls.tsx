@@ -212,7 +212,7 @@ export const SearchPalette: React.FC<{ variant?: 'header' | 'inline' }> = ({ var
           aria-label="Search calculators, subjects, and formulas"
         >
           <Search size={16} />
-          <span className="hidden sm:inline text-sm">Search</span>
+          <span className="hidden lg:inline text-sm">Search</span>
         </button>
       )}
 

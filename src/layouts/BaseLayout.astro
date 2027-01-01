@@ -82,14 +82,14 @@ const defaultLd = {
           calculus<span style="color: var(--primary)">.</span>
         </a>
 
-        <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-0.5 lg:gap-1">
           {navItems.map((item) => {
             const active = isActive(item.match);
             return (
               <a
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
-                class="px-3 py-1.5 rounded-md text-sm font-medium transition-colors"
+                class="px-2.5 lg:px-3 py-1.5 rounded-md text-sm font-medium whitespace-nowrap transition-colors"
                 style={active ? 'color: var(--primary); background: var(--primary-soft)' : 'color: var(--fg-muted)'}
               >
                 {item.label}
