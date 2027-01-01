@@ -318,7 +318,15 @@ export const MobileMenu: React.FC = () => {
         >
           <nav className="w-72 max-w-[85vw] h-full bg-[var(--bg-elevated)] border-l border-[var(--border)] p-5 flex flex-col gap-1 overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--border)]">
-              <span className="font-semibold text-base">calculus<span style={{ color: 'var(--primary)' }}>.</span></span>
+              <span className="inline-flex items-center gap-2 font-semibold text-base">
+                <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
+                  <rect width="64" height="64" rx="15" style={{ fill: 'var(--primary)' }} />
+                  <path d="M18 45C24 45 26 19 37 19C41.5 19 44.5 22.2 46 25.5" stroke="currentColor" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--bg-elevated)' }} />
+                  <path d="M23 32H37" stroke="currentColor" strokeWidth="4.2" strokeLinecap="round" strokeOpacity="0.9" style={{ color: 'var(--bg-elevated)' }} />
+                  <circle cx="46" cy="43" r="4.2" style={{ fill: 'var(--bg-elevated)' }} fillOpacity="0.92" />
+                </svg>
+                <span>calculus<span style={{ color: 'var(--primary)' }}>.</span></span>
+              </span>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="btn-ghost w-8 h-8 p-0">
                 <X size={18} />
               </button>

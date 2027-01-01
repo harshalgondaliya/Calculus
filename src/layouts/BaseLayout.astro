@@ -78,8 +78,14 @@ const defaultLd = {
 
     <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)] no-print">
       <div class="page-container h-14 md:h-16 flex items-center justify-between gap-4">
-        <a href={base} class="text-lg font-semibold tracking-tight text-[var(--fg)] shrink-0">
-          calculus<span style="color: var(--primary)">.</span>
+        <a href={base} class="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[var(--fg)] shrink-0">
+          <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="64" height="64" rx="15" style="fill: var(--primary)" />
+            <path d="M18 45C24 45 26 19 37 19C41.5 19 44.5 22.2 46 25.5" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--bg-elevated)" />
+            <path d="M23 32H37" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-opacity="0.9" style="color: var(--bg-elevated)" />
+            <circle cx="46" cy="43" r="4.2" style="fill: var(--bg-elevated)" fill-opacity="0.92" />
+          </svg>
+          <span>calculus<span style="color: var(--primary)">.</span></span>
         </a>
 
         <nav aria-label="Primary" class="hidden md:flex items-center gap-0.5 lg:gap-1">
@@ -113,8 +119,14 @@ const defaultLd = {
     <footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)] mt-16 no-print">
       <div class="page-container py-10 grid grid-cols-2 sm:grid-cols-4 gap-8 text-sm">
         <div class="col-span-2 sm:col-span-1 space-y-2">
-          <div class="text-base font-semibold">
-            calculus<span style="color: var(--primary)">.</span>
+          <div class="inline-flex items-center gap-2 text-base font-semibold">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true" class="shrink-0">
+              <rect width="64" height="64" rx="15" style="fill: var(--primary)" />
+              <path d="M18 45C24 45 26 19 37 19C41.5 19 44.5 22.2 46 25.5" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--bg-elevated)" />
+              <path d="M23 32H37" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-opacity="0.9" style="color: var(--bg-elevated)" />
+              <circle cx="46" cy="43" r="4.2" style="fill: var(--bg-elevated)" fill-opacity="0.92" />
+            </svg>
+            <span>calculus<span style="color: var(--primary)">.</span></span>
           </div>
           <p class="text-[13px] leading-relaxed" style="color: var(--fg-subtle)">
             Simple, browser-based calculators and worked math solutions.
