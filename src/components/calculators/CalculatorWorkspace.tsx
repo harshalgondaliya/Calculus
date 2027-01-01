@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import type { CalculatorDef } from '@/content/registry';
 import { formatNumber, parseNumberInput, parseNumberList } from '@/math/core/numeric';
-import { errorResult, type SolverResult, type SolverStep } from '@/math/core/types';
+import { errorResult, type SolverResult } from '@/math/core/types';
 import {
   choleskyDecomposition,
   cramersRule,
@@ -104,6 +104,7 @@ import {
 } from '@/math/algorithms/advanced';
 import { KaTeX } from '../math/KaTeX';
 import { MathChart } from '../charts/MathCharts';
+import { StepView } from './StepView';
 import { getFavorites, recordRecent, toggleFavorite } from '@/lib/storage';
 
 type FieldDef = {
@@ -706,27 +707,38 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
   const defaults = Object.fromEntries(fields.map((f) => [f.key, f.default]));
   const [values, setValues] = useState<Record<string, string>>(defaults);
   const [result, setResult] = useState<SolverResult<any> | null>(null);
+  const [isExample, setIsExample] = useState(true);
+  const [isDirty, setIsDirty] = useState(false);
   const [fav, setFav] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    // Track recent calculator & favorite state (migrates legacy mathlab-* keys automatically)
     setFav(getFavorites().includes(calc.slug));
     recordRecent(calc.slug, calc.shortTitle);
-    // Auto-run default verified example immediately for instant educational value
     setResult(runSolver(calc.kind, defaults));
+    setIsExample(true);
+    setIsDirty(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calc.slug]);
+
+  const handleFieldChange = (key: string, nextVal: string) => {
+    setValues((prev) => ({ ...prev, [key]: nextVal }));
+    setIsDirty(true);
+  };
 
   const handleCalculate = (e?: React.FormEvent) => {
     e?.preventDefault();
     const res = runSolver(calc.kind, values);
     setResult(res);
+    setIsExample(false);
+    setIsDirty(false);
   };
 
   const handleReset = () => {
     setValues(defaults);
     setResult(runSolver(calc.kind, defaults));
+    setIsExample(true);
+    setIsDirty(false);
   };
 
   const toggleFav = () => {
@@ -746,11 +758,11 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
 
   const statusMeta = result
     ? {
-        ok: { label: 'Verified Result', color: 'var(--ok)', bg: 'var(--ok-soft)', icon: CheckCircle2 },
-        approximate: { label: 'Numerical Approximation', color: 'var(--primary)', bg: 'var(--primary-soft)', icon: Sparkles },
-        warning: { label: 'Check Warnings', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
-        undefined: { label: 'Undefined / Singular', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
-        error: { label: 'Input / Domain Error', color: 'var(--err)', bg: 'var(--err-soft)', icon: XCircle },
+        ok: { label: 'Verified result', color: 'var(--ok)', bg: 'var(--ok-soft)', icon: CheckCircle2 },
+        approximate: { label: 'Numerical approximation', color: 'var(--primary)', bg: 'var(--primary-soft)', icon: Sparkles },
+        warning: { label: 'Review warnings', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
+        undefined: { label: 'Undefined / singular', color: 'var(--warn)', bg: 'var(--warn-soft)', icon: AlertTriangle },
+        error: { label: 'Input or domain error', color: 'var(--err)', bg: 'var(--err-soft)', icon: XCircle },
       }[result.status]
     : null;
 
@@ -758,13 +770,13 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Input Panel */}
       <form onSubmit={handleCalculate} className="lg:col-span-5 surface-card p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
-          <h2 className="text-base font-bold">Inputs & Parameters</h2>
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+          <h2 className="text-base font-bold">Inputs &amp; parameters</h2>
           <div className="flex items-center gap-1.5 no-print">
-            <button type="button" onClick={toggleFav} className="btn-secondary !p-1.5" aria-label="Toggle favorite">
-              <Bookmark size={15} fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? 'var(--primary)' : undefined }} />
+            <button type="button" onClick={toggleFav} className="btn-secondary !p-1.5" aria-label={fav ? 'Remove from saved tools' : 'Save tool to favorites'} title={fav ? 'Saved' : 'Save tool'}>
+              <Bookmark size={14} fill={fav ? 'currentColor' : 'none'} style={{ color: fav ? 'var(--primary)' : undefined }} />
             </button>
-            <button type="button" onClick={handleReset} className="btn-secondary !px-2 !py-1.5 text-xs" title="Reset to verified example">
+            <button type="button" onClick={handleReset} className="btn-secondary !px-2 !py-1.5 text-xs" title="Reset to preloaded example">
               <RotateCcw size={13} /> Reset
             </button>
           </div>
@@ -778,14 +790,14 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                   <input
                     type="checkbox"
                     checked={values[f.key] === 'true'}
-                    onChange={(e) => setValues({ ...values, [f.key]: String(e.target.checked) })}
+                    onChange={(e) => handleFieldChange(f.key, String(e.target.checked))}
                     className="w-4 h-4 accent-[var(--primary)]"
                   />
                   <span>{f.label}</span>
                 </label>
               ) : (
                 <>
-                  <label htmlFor={`field-${f.key}`} className="block text-xs font-semibold mb-1" style={{ color: 'var(--fg-muted)' }}>
+                  <label htmlFor={`field-${f.key}`} className="block text-xs font-medium mb-1" style={{ color: 'var(--fg-muted)' }}>
                     {f.label}
                   </label>
                   {f.type === 'select' ? (
@@ -793,7 +805,7 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                       id={`field-${f.key}`}
                       className="field-input"
                       value={values[f.key]}
-                      onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
                     >
                       {f.options?.map((o) => (
                         <option key={o.value} value={o.value}>{o.label}</option>
@@ -805,7 +817,8 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                       rows={4}
                       className="field-input font-mono-num text-sm"
                       value={values[f.key]}
-                      onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      spellCheck={false}
                     />
                   ) : (
                     <input
@@ -815,7 +828,8 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
                       className="field-input font-mono-num"
                       value={values[f.key]}
                       placeholder={f.placeholder}
-                      onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      spellCheck={false}
                     />
                   )}
                 </>
@@ -825,13 +839,13 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
         </div>
 
         <button type="submit" className="btn-primary w-full">
-          <Play size={15} /> Calculate
+          <Play size={14} /> Calculate
         </button>
 
         {calc.formulaLatex && (
           <div className="pt-3 border-t border-[var(--border)]">
-            <div className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: 'var(--fg-subtle)' }}>
-              Formula Reference
+            <div className="text-[11px] font-mono-num uppercase tracking-wider mb-1" style={{ color: 'var(--fg-subtle)' }}>
+              Formula
             </div>
             <KaTeX latex={calc.formulaLatex} display />
           </div>
@@ -844,23 +858,36 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
           <>
             <div className="surface-card p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-                  style={{ color: statusMeta.color, backgroundColor: statusMeta.bg }}
-                >
-                  <statusMeta.icon size={14} /> {statusMeta.label}
-                </span>
-                <div className="flex items-center gap-2 no-print">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded"
+                    style={{ color: statusMeta.color, backgroundColor: statusMeta.bg }}
+                  >
+                    <statusMeta.icon size={13} /> {statusMeta.label}
+                  </span>
+                  {isExample && !isDirty && (
+                    <span className="text-[11px] font-mono-num px-2 py-0.5 rounded border border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
+                      Preloaded example
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 no-print">
                   <button type="button" onClick={copySummary} className="btn-secondary !px-2.5 !py-1 text-xs">
-                    <Copy size={13} /> {copied ? 'Copied!' : 'Copy'}
+                    <Copy size={12} /> {copied ? 'Copied' : 'Copy'}
                   </button>
                   <button type="button" onClick={() => window.print()} className="btn-secondary !px-2.5 !py-1 text-xs">
-                    <Printer size={13} /> Print
+                    <Printer size={12} /> Print
                   </button>
                 </div>
               </div>
 
-              <p className="text-base font-semibold" style={{ color: result.status === 'error' ? 'var(--err)' : 'var(--fg)' }}>
+              {isDirty && (
+                <div className="text-xs px-3 py-2 rounded border" style={{ backgroundColor: 'var(--accent-2-soft)', borderColor: 'var(--accent-2)', color: 'var(--warn)' }}>
+                  Inputs changed — select <strong>Calculate</strong> to update this result.
+                </div>
+              )}
+
+              <p className="text-base font-semibold leading-snug" style={{ color: result.status === 'error' ? 'var(--err)' : 'var(--fg)' }}>
                 {result.summary}
               </p>
 
@@ -901,7 +928,7 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
 
             {result.steps.length > 0 && (
               <div className="surface-card p-5 space-y-4">
-                <h2 className="text-base font-bold pb-2 border-b border-[var(--border)]">Step-by-Step Solution</h2>
+                <h2 className="text-base font-bold pb-2 border-b border-[var(--border)]">Worked steps</h2>
                 <div className="space-y-4">
                   {result.steps.map((s, i) => (
                     <StepView key={i} step={s} index={i + 1} />
@@ -915,64 +942,3 @@ export const CalculatorWorkspace: React.FC<{ calc: CalculatorDef }> = ({ calc })
     </div>
   );
 };
-
-const StepView: React.FC<{ step: SolverStep; index: number }> = ({ step, index }) => (
-  <div className="space-y-2 pb-3 border-b border-[var(--border)] last:border-b-0 last:pb-0">
-    <div className="flex items-center gap-2">
-      <span className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[11px] font-bold bg-[var(--primary-soft)] text-[var(--primary)]">
-        {index}
-      </span>
-      <h3 className="text-sm font-semibold">{step.title}</h3>
-    </div>
-    {step.description && (
-      <p className="text-sm pl-7" style={{ color: 'var(--fg-muted)' }}>{step.description}</p>
-    )}
-    {step.latex && (
-      <div className="pl-7 overflow-x-auto">
-        <KaTeX latex={step.latex} display />
-      </div>
-    )}
-    {step.matrix && (
-      <div className="pl-7 overflow-x-auto">
-        <table className="text-xs font-mono-num border border-[var(--border)] rounded">
-          <tbody>
-            {step.matrix.map((row, ri) => (
-              <tr key={ri} className="border-b border-[var(--border)] last:border-b-0">
-                {row.map((cell, ci) => (
-                  <td
-                    key={ci}
-                    className={`px-2.5 py-1 text-right ${step.augCol !== undefined && ci === step.augCol ? 'border-l-2 border-[var(--primary)]' : ''}`}
-                  >
-                    {formatNumber(cell, 4)}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-    {step.table && (
-      <div className="pl-7 overflow-x-auto">
-        <table className="w-full text-xs font-mono-num border border-[var(--border)] rounded">
-          <thead className="bg-[var(--bg-subtle)]">
-            <tr>
-              {step.table.headers.map((h, i) => (
-                <th key={i} className="px-2.5 py-2 text-left font-semibold border-b border-[var(--border)]">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {step.table.rows.map((row, ri) => (
-              <tr key={ri} className="border-b border-[var(--border)] last:border-b-0">
-                {row.map((cell, ci) => (
-                  <td key={ci} className="px-2.5 py-1.5">{String(cell)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    )}
-  </div>
-);
