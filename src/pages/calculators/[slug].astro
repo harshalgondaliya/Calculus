@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CalculatorWorkspace } from '../../components/calculators/CalculatorWorkspace';
+import { CALCULATORS, getCalculatorsByModule, getModuleById } from '../../content/registry';
+
+export function getStaticPaths() {
+  return CALCULATORS.map((calc) => ({ params: { slug: calc.slug }, props: { calc } }));
+}
+
+const { calc } = Astro.props;
+const mod = getModuleById(calc.moduleId)!;
+const related = getCalculatorsByModule(calc.moduleId).filter((c) => c.slug !== calc.slug).slice(0, 6);
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const site = Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: calc.title,
+  description: calc.description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any',
+  url: `${site}${base}calculators/${calc.slug}/`,
+};
+---
+
+<BaseLayout
+  title={`${calc.title} — Steps, Formula & Graph | MathLab`}
+  description={calc.description}
+  canonicalPath={`/calculators/${calc.slug}/`}
+  jsonLd={jsonLd}
+>
+  <nav aria-label="Breadcrumb" class="text-xs mb-5 flex flex-wrap items-center gap-2 no-print" style="color: var(--fg-subtle)">
+    <a href={base} class="hover:text-[var(--primary)]">Home</a>
+    <span>/</span>
+    <a href={`${base}modules/${mod.slug}/`} class="hover:text-[var(--primary)]">{mod.shortName}</a>
+    <span>/</span>
+    <span>{calc.shortTitle}</span>
+  </nav>
+
+  <header class="mb-6 space-y-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">{mod.shortName}</span>
+      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">{calc.difficulty}</span>
+      {calc.legacy && (
+        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--ok-soft)] text-[var(--ok)]">Repaired &amp; Upgraded from v1</span>
+      )}
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold">{calc.title}</h1>
+    <p class="text-sm sm:text-base max-w-3xl" style="color: var(--fg-muted)">{calc.description}</p>
+  </header>
+
+  <CalculatorWorkspace client:load calc={calc} />
+
+  {related.length > 0 && (
+    <section class="mt-12 pt-8 border-t border-[var(--border)] no-print">
+      <h2 class="text-lg font-bold mb-4">Related {mod.shortName} Tools</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {related.map((r) => (
+          <a href={`${base}calculators/${r.slug}/`} class="surface-card p-4 hover:border-[var(--primary)] transition-colors">
+            <div class="font-semibold text-sm">{r.title}</div>
+            <p class="text-xs mt-1" style="color: var(--fg-subtle)">{r.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

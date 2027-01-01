@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout title="Page Not Found | MathLab" description="The requested page could not be found.">
+  <div class="surface-card max-w-lg mx-auto p-8 text-center space-y-4 my-12">
+    <div class="text-5xl font-extrabold font-mono-num text-[var(--primary)]">404</div>
+    <h1 class="text-2xl font-bold">Page not found</h1>
+    <p class="text-sm" style="color: var(--fg-muted)">
+      The link may have moved during the platform upgrade. Use search (<kbd class="px-1 py-0.5 rounded border border-[var(--border-strong)] text-xs">Ctrl+K</kbd>) or browse all calculators.
+    </p>
+    <div class="flex justify-center gap-3">
+      <a href={base} class="btn-primary">Go Home</a>
+      <a href={`${base}calculators/`} class="btn-secondary">All Calculators</a>
+    </div>
+  </div>
+</BaseLayout>

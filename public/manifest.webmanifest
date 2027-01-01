@@ -1,0 +1,18 @@
+{
+  "name": "MathLab — Interactive Mathematics Platform",
+  "short_name": "MathLab",
+  "description": "Verified calculators, step-by-step solvers, interactive visualizations, formula sheets, and exam preparation for engineering, calculus, statistics, and AI/ML math.",
+  "start_url": "/Calculus/",
+  "scope": "/Calculus/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/Calculus/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

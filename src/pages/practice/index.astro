@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PracticeEngineClient } from '../../components/learning/InteractivePages';
+---
+
+<BaseLayout
+  title="Practice Problems & Exam Prep Quizzes | MathLab"
+  description="Interactive mathematics practice with progressive 4-step hints, instant answer checking, full worked solutions, and local progress tracking."
+  canonicalPath="/practice/"
+>
+  <header class="pb-6 mb-8 border-b border-[var(--border)]">
+    <h1 class="text-3xl font-extrabold">Practice &amp; Exam Preparation</h1>
+    <p class="text-sm mt-2" style="color: var(--fg-muted)">
+      Use progressive hints to reason step-by-step instead of jumping straight to the final answer. All progress stays privately in your browser.
+    </p>
+  </header>
+  <PracticeEngineClient client:load />
+</BaseLayout>

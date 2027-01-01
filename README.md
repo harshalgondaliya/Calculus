@@ -1,166 +1,56 @@
-# Calculus Exam Preparation Tool
+# MathLab — Interactive Mathematics, Calculators & Exam Preparation
 
-A comprehensive tool designed to help students prepare for calculus exams through interactive practice problems, step-by-step solutions, and detailed explanations.
+A production-quality, static, local-first mathematics platform built with **Astro 5**, **React 19 islands**, **TypeScript**, **Tailwind CSS v4**, and **self-hosted KaTeX**.
 
-## Features
+**Live Site (GitHub Pages):** `https://harshalgondaliya.github.io/Calculus/`  
+**Repository:** `https://github.com/harshalgondaliya/Calculus`
 
-- Interactive calculus problem sets
-- Step-by-step solutions with detailed explanations
-- Practice exams with varying difficulty levels
-- Progress tracking and performance analytics
-- Topic-wise categorization of problems
-- Real-time feedback and hints
+> **Core Principle:** *Understand mathematics instead of memorizing formulas.*
 
-## Getting Started
+## What’s Included (v2.0.0)
 
-### Prerequisites
+**94 verified calculators & simulators** across **14 modules** (119 static pages built in ~6 seconds):
 
-- Python 3.8 or higher
-- Basic understanding of calculus concepts
+1. **Mathematical Foundations (7):** Expression Evaluator, Fractions, Quadratic Solver, AP/GP Series, Permutations & Combinations, Complex Numbers, GCD/LCM
+2. **Differential & Integral Calculus (8):** Symbolic Derivatives (1st–4th order + numeric cross-check), Definite & Supported Symbolic Integrals, Limits, Tangent & Normal, Taylor/Maclaurin Series, Area Between Curves, Arc Length, Volume of Revolution
+3. **Multivariable & Vector Calculus (2):** Partial Derivatives & Gradient (with contour heatmap), Double Integrals
+4. **Linear Algebra (15):** Matrix Arithmetic, Determinant, Inverse (with `A·A⁻¹ ≈ I` verification), Matrix Rank, RREF, Gauss-Jordan (exact Rouché–Capelli), Gaussian Elimination (`n×n`), Cramer's Rule, LU, QR, Cholesky, Eigenvalues/Power Method, 2×2 SVD, Vector Ops, Linear Independence
+5. **Numerical Methods (18):** Bisection, Newton-Raphson, Secant, Regula Falsi, Fixed-Point, Newton Forward/Backward/Divided Difference, Lagrange, Natural Cubic Spline, Finite Differences, Trapezoidal, Simpson's 1/3, Simpson's 3/8 (formula + tabulated!), Romberg, Gauss-Jacobi, Gauss-Seidel, SOR
+6. **Differential Equations (3):** Euler, Heun (RK2), Classical RK4 (with slope fields & exact-solution error comparator)
+7. **Probability & Distributions (11):** Bayes' Theorem, Bernoulli, Binomial, Poisson, Geometric, Uniform, Normal, Exponential, Student's `t`, Chi-Square `χ²`, F-Distribution (PDF/PMF, CDF, shaded regions)
+8. **Descriptive & Inferential Statistics (7):** Descriptive Stats Summary + Histogram, Karl Pearson `r` (constant-data safe), Spearman `ρ` (exact average tied ranks), Linear Regression, Z/t/Proportion Confidence Intervals
+9. **Hypothesis Testing (7):** One-Sample Z, One-Sample t, Welch's Two-Sample t, Proportion Z, Chi-Square GoF, F-Test, One-Way ANOVA (with H₀/H₁, df, critical value, p-value, rejection region, and contextual interpretation)
+10. **Operations Research (4):** Graphical LPP, Simplex Method (Bland's rule), Transportation (NWC & Least Cost)
+11. **Discrete Mathematics (3):** Set Operations, Propositional Logic Truth Tables, Graph BFS & Dijkstra Shortest Path
+12. **Transform Methods (1):** Discrete Fourier Transform (DFT) Spectrum Analyzer
+13. **Mathematics for AI & ML (7):** Shannon Entropy / Cross-Entropy / KL Divergence, Activations & Softmax, 1D Gradient Descent Simulator, Similarity/Distance Metrics, Markov Chains, 2D PCA, Regression Losses (MSE/RMSE/MAE)
+14. **Graphing Laboratory (1):** Multi-function 2D Grapher with discontinuity splitting
 
-### Installation
+### Additional Platform Features
+- **Safe AST Expression Parser:** Zero `eval()` / `new Function()` — supports implicit multiplication (`2x`, `x^2 + 2x + 1`, `2pi`), trig, exp, ln, sqrt, and complexity limits.
+- **Global Fuzzy Search (`Ctrl+K` / `Cmd+K`):** Includes spelling aliases (`Gauss Seidal`, `Simpson 1/3`, `Pearson r`, `RK4`, `p-value`).
+- **Formula Library:** Searchable KaTeX reference sheets with Copy LaTeX & print layouts.
+- **Statistical Tables:** Build-time computed Standard Normal Z, Student's `t`, and Chi-Square `χ²` tables.
+- **Practice Mode:** Progressive 4-step hints, MCQ & numeric checking, worked solutions, local score tracking.
+- **Progress Dashboard:** Favorites, recent tools, JSON export, clear local data.
+- **Themes & Accessibility:** Light / Dark / System theme, skip link, ARIA live regions, reduced-motion support, WCAG-conscious contrast.
+- **PWA & Offline:** Web manifest, icon, offline fallback, versioned service worker scoped to `/Calculus/`.
+- **Legacy URL Redirects:** All 14 original HTML paths redirect cleanly to their upgraded equivalents.
 
-1. Clone the repository:
+## Local Development
+
 ```bash
-git clone https://github.com/harshalgondaliya/Calculus.git
-cd Calculus
+npm install
+npm run dev        # Start local dev server
+npm run typecheck  # Run TypeScript strict check
+npm test           # Run Vitest mathematical & security suite (24/24 tests)
+npm run build      # Build static site into dist/
 ```
 
-2. Install required dependencies:
-```bash
-pip install -r requirements.txt
-```
+## Security & Privacy
 
-## Usage
-
-[Usage instructions will be added here]
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+See [SECURITY.md](./SECURITY.md). All calculations run strictly client-side with zero analytics or tracking.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-Harshal Gondaliya - [@harshalgondaliya](https://github.com/harshalgondaliya)
-
-Project Link: [https://github.com/harshalgondaliya/Calculus](https://github.com/harshalgondaliya/Calculus)
-
-## 🚀 Features
-
-### 1. Interpolation Methods
-- Newton Interpolation
-- Newton Divided Difference
-- Lagrange's Interpolation
-
-### 2. Linear Equation Solvers
-- Gauss Jacobi Method
-- Gauss Seidal Method
-- Gauss Linear Jordan Elimination
-- Gauss Inverse Jordan Elimination
-
-### 3. Correlation Analysis
-- Karl Pearson's Coefficient of Correlation
-- Spearman's Rank Correlation Coefficient
-
-### 4. Numerical Integration
-- The Trapezoidal Rule
-- The Simpson's 1/3 Rule
-- The Simpson's 3/8 Rule
-
-### 5. Matrix Operations
-- Gauss Rank of Matrix
-- Linear Equation Gauss Elimination
-
-## 📁 Project Structure
-
-```
-Project01/
-├── 1.Lagrange/              # Lagrange's Interpolation
-├── 2.Gauss/                 # Gauss Methods
-├── 3.Coorelation/          # Correlation Analysis
-├── 4.Numerical_Integration/ # Numerical Integration Methods
-├── 5.Gauss_Rank/           # Matrix Rank Calculations
-├── 6.Elimination/          # Gauss Elimination
-├── 7.Inverse/             # Inverse Matrix Operations
-├── index.html              # Main entry point
-└── style.css              # Styling
-```
-
-## 🛠️ Technologies Used
-
-- HTML5
-- CSS3
-- JavaScript
-- Boxicons for icons
-- ScrollReveal for animations
-
-## 📋 Prerequisites
-
-- A modern web browser (Chrome, Firefox, Safari, or Edge)
-- Basic understanding of calculus and linear algebra concepts
-
-## 🚀 Getting Started
-
-1. Clone the repository:
-```bash
-git clone https://github.com/harshalgondaliya/Calculus.git
-```
-
-2. Navigate to the project directory:
-```bash
-cd Calculus
-```
-
-3. Open `index.html` in your web browser to start using the application.
-
-## 💡 Usage Guide
-
-1. Select a topic from the main menu
-2. Choose the specific method you want to practice
-3. Follow the on-screen instructions to input your data
-4. View the results and step-by-step solutions
-
-## 📝 Features in Detail
-
-### Interpolation Methods
-- **Newton Interpolation**: Estimate values between known data points
-- **Newton Divided Difference**: Calculate polynomial coefficients
-- **Lagrange's Interpolation**: Find polynomial passing through given points
-
-### Linear Equation Solvers
-- **Gauss Methods**: Solve systems of linear equations
-- **Jordan Elimination**: Transform matrices to reduced row echelon form
-- **Matrix Inversion**: Find inverse of square matrices
-
-### Numerical Integration
-- **Trapezoidal Rule**: Approximate definite integrals
-- **Simpson's Rules**: Higher accuracy integration methods
-
-## 🤝 Contributing
-
-We welcome contributions to improve this project! Here's how you can help:
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## 📞 Support
-
-For support, please open an issue in the GitHub repository or contact the repository owner.
-
-## 🙏 Acknowledgments
-
-- Thanks to all contributors who have helped improve this project
-- Special thanks to the open-source community for their valuable tools and libraries
-
-## 📧 Contact
-
-Harshal Gondaliya - [GitHub Profile](https://github.com/harshalgondaliya)
-
-Project Link: [https://github.com/harshalgondaliya/Calculus](https://github.com/harshalgondaliya/Calculus)
+No `LICENSE` file currently exists in the repository; please confirm the desired license before adding one (the previous README mentioned MIT).

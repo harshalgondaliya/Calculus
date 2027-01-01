@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CALCULATORS, MODULES } from '../../content/registry';
+---
+
+<BaseLayout title="About & Mathematical Verification | MathLab" description="Architecture, numerical safety, and verification standards behind MathLab." canonicalPath="/about/">
+  <article class="max-w-3xl space-y-6">
+    <h1 class="text-3xl font-extrabold">About MathLab</h1>
+    <p style="color: var(--fg-muted)">
+      MathLab evolved from the original 14-page Calculus Exam Preparation website into a modular, statically generated, mathematically verified platform hosting <strong>{CALCULATORS.length} calculators</strong> across <strong>{MODULES.length} subject modules</strong>.
+    </p>
+    <div class="surface-card p-6 space-y-3">
+      <h2 class="text-xl font-bold">Engineering &amp; Safety Principles</h2>
+      <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--fg-muted)">
+        <li><strong>No unsafe code execution:</strong> All math expressions are parsed by a strict recursive-descent AST engine — zero <code>eval()</code> or <code>new Function()</code>.</li>
+        <li><strong>Self-hosted math typography:</strong> KaTeX CSS and fonts are bundled locally for crisp offline rendering.</li>
+        <li><strong>Independent verification:</strong> Matrix inverses verify <code>A·A⁻¹ ≈ I</code>, LU/QR/Cholesky verify reconstruction, derivatives cross-check numerically, and regression tests guard all previously broken legacy calculators.</li>
+        <li><strong>Privacy by design:</strong> All computation happens inside your browser with zero analytics or third-party data transfer.</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Accessibility Statement | MathLab" description="MathLab's commitment to keyboard navigation, semantic HTML, contrast, and WCAG 2.2 AA practices." canonicalPath="/accessibility/">
+  <article class="max-w-3xl space-y-4">
+    <h1 class="text-3xl font-extrabold">Accessibility Statement</h1>
+    <p style="color: var(--fg-muted)">
+      We target WCAG 2.2 AA across core navigation, forms, themes, and interactive calculators:
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--fg-muted)">
+      <li>Skip-to-content link, semantic landmarks, breadcrumbs, and labeled form controls.</li>
+      <li>Full keyboard navigation including <code>Ctrl+K</code> / <code>Cmd+K</code> search, arrow selection, and <code>Escape</code> dismissal.</li>
+      <li>Light, dark, and system themes respecting <code>prefers-color-scheme</code> and <code>prefers-reduced-motion</code>.</li>
+      <li>Status messages pair text and icons rather than relying on color alone, and SVG charts include descriptive roles/labels alongside tabular numeric output.</li>
+    </ul>
+  </article>
+</BaseLayout>

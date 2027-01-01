@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ProgressDashboardClient } from '../../components/learning/InteractivePages';
+---
+
+<BaseLayout
+  title="My Learning Progress | MathLab"
+  description="Track your practice accuracy, favorite calculators, and recently used tools privately in your browser with JSON export and deletion controls."
+  canonicalPath="/progress/"
+>
+  <header class="pb-6 mb-8 border-b border-[var(--border)]">
+    <h1 class="text-3xl font-extrabold">My Progress &amp; Saved Workspace</h1>
+    <p class="text-sm mt-2" style="color: var(--fg-muted)">
+      Stored locally on your device — no account, no cloud tracking. Export or clear your data anytime.
+    </p>
+  </header>
+  <ProgressDashboardClient client:load />
+</BaseLayout>

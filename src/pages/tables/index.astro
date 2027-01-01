@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { chi2InvCDF, normalCDF, tInvCDF } from '../../math/core/special';
+
+const zRows = Array.from({ length: 31 }, (_, i) => i / 10);
+const zCols = [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09];
+const dfs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 50, 100];
+const alphas = [0.10, 0.05, 0.025, 0.01, 0.005];
+---
+
+<BaseLayout
+  title="Statistical Distribution Tables (Z, t, χ²) | MathLab"
+  description="Accurate build-time computed Standard Normal Z, Student's t, and Chi-Square critical-value tables for exams and hypothesis testing."
+  canonicalPath="/tables/"
+>
+  <header class="pb-6 mb-8 border-b border-[var(--border)]">
+    <h1 class="text-3xl font-extrabold">Statistical Distribution Tables</h1>
+    <p class="text-sm mt-2" style="color: var(--fg-muted)">
+      Generated precisely from our verified special-function library (Acklam normal inverse, regularized incomplete beta &amp; gamma).
+    </p>
+  </header>
+
+  <div class="space-y-10">
+    <section class="surface-card p-5 space-y-3">
+      <h2 class="text-lg font-bold">Student's t Critical Values (Right-tail area α)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono-num">
+          <thead class="bg-[var(--bg-subtle)]">
+            <tr>
+              <th class="px-3 py-2 text-left border-b border-[var(--border)]">df</th>
+              {alphas.map((a) => <th class="px-3 py-2 text-right border-b border-[var(--border)]">α = {a}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {dfs.map((df) => (
+              <tr class="border-b border-[var(--border)] last:border-b-0">
+                <td class="px-3 py-1.5 font-semibold">{df}</td>
+                {alphas.map((a) => <td class="px-3 py-1.5 text-right">{tInvCDF(1 - a, df).toFixed(4)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card p-5 space-y-3">
+      <h2 class="text-lg font-bold">Chi-Square (χ²) Critical Values (Right-tail area α)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono-num">
+          <thead class="bg-[var(--bg-subtle)]">
+            <tr>
+              <th class="px-3 py-2 text-left border-b border-[var(--border)]">df</th>
+              {[0.10, 0.05, 0.025, 0.01].map((a) => <th class="px-3 py-2 text-right border-b border-[var(--border)]">α = {a}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {dfs.slice(0, 14).map((df) => (
+              <tr class="border-b border-[var(--border)] last:border-b-0">
+                <td class="px-3 py-1.5 font-semibold">{df}</td>
+                {[0.10, 0.05, 0.025, 0.01].map((a) => <td class="px-3 py-1.5 text-right">{chi2InvCDF(1 - a, df).toFixed(3)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card p-5 space-y-3">
+      <h2 class="text-lg font-bold">Standard Normal CDF Table Φ(z) = P(Z ≤ z)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-[11px] font-mono-num">
+          <thead class="bg-[var(--bg-subtle)]">
+            <tr>
+              <th class="px-2 py-2 text-left border-b border-[var(--border)]">z</th>
+              {zCols.map((c) => <th class="px-2 py-2 text-right border-b border-[var(--border)]">+{c.toFixed(2)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {zRows.map((r) => (
+              <tr class="border-b border-[var(--border)] last:border-b-0">
+                <td class="px-2 py-1 font-semibold">{r.toFixed(1)}</td>
+                {zCols.map((c) => <td class="px-2 py-1 text-right">{normalCDF(r + c).toFixed(4)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

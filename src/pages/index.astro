@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { HeroPreviewWidget } from '../components/learning/InteractivePages';
+import { CALCULATORS, MODULES, getModuleCount } from '../content/registry';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const totalTools = CALCULATORS.length;
+const totalModules = MODULES.length;
+
+const quickTools = [
+  { label: 'Derivative Solver', slug: 'derivative-calculator', sym: "f'(x)" },
+  { label: 'Integral Solver', slug: 'integral-calculator', sym: '∫' },
+  { label: 'Matrix Inverse', slug: 'matrix-inverse', sym: 'A⁻¹' },
+  { label: 'Gauss-Jordan Solver', slug: 'gauss-jordan-linear', sym: 'Ax=b' },
+  { label: 'Graphing Lab', slug: 'graphing-calculator', sym: 'y=f(x)' },
+  { label: 'Descriptive Stats', slug: 'descriptive-statistics', sym: 'x̄, s' },
+];
+
+const pathways = [
+  { name: 'Engineering Math', desc: 'Calculus, multivariable gradients, matrices, ODEs, transforms, and optimization.', filter: 'Engineering Math' },
+  { name: 'Numerical Methods', desc: 'Root finding, interpolation, finite differences, quadrature, and iterative linear solvers.', filter: 'Numerical Methods' },
+  { name: 'Exam Prep', desc: 'University exam staples with step-by-step derivations, tables, and formula sheets.', filter: 'Exam Prep' },
+  { name: 'AI & ML Math', desc: 'Linear algebra, probability, entropy, KL divergence, softmax, gradient descent, and PCA.', filter: 'AI & ML Math' },
+  { name: 'CS Math', desc: 'Sets, logic truth tables, graphs, Dijkstra shortest paths, and discrete foundations.', filter: 'CS Math' },
+];
+---
+
+<BaseLayout
+  title="MathLab — Interactive Mathematics, Calculators & Exam Preparation"
+  description={`Explore ${totalTools} verified mathematical calculators across ${totalModules} modules: calculus, linear algebra, numerical methods, probability, statistics, hypothesis testing, optimization, and AI/ML math.`}
+  canonicalPath="/"
+>
+  <!-- Hero -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-12 border-b border-[var(--border)]">
+    <div class="lg:col-span-6 space-y-5">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-[var(--primary-soft)] text-[var(--primary)]">
+        {totalTools} Verified Tools • {totalModules} Modules • 100% Local-First
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+        Understand mathematics, don’t just memorize formulas.
+      </h1>
+      <p class="text-base sm:text-lg leading-relaxed" style="color: var(--fg-muted)">
+        Step-by-step solvers, safe symbolic parsing, verified numerical algorithms, interactive visualizations, formula sheets, and exam practice—built for engineering, calculus, statistics, and AI/ML learners.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a href={`${base}calculators/`} class="btn-primary">Explore All {totalTools} Calculators</a>
+        <a href={`${base}practice/`} class="btn-secondary">Start Practice Quiz</a>
+        <a href={`${base}formulas/`} class="btn-secondary">Formula Library</a>
+      </div>
+    </div>
+    <div class="lg:col-span-6">
+      <HeroPreviewWidget client:load />
+    </div>
+  </section>
+
+  <!-- Quick Workspace -->
+  <section class="py-10 border-b border-[var(--border)] space-y-4">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-xl font-bold">Quick Mathematics Workspace</h2>
+      <a href={`${base}calculators/`} class="text-sm font-semibold text-[var(--primary)] hover:underline">View all →</a>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      {quickTools.map((t) => (
+        <a href={`${base}calculators/${t.slug}/`} class="surface-card p-4 text-center hover:border-[var(--primary)] transition-colors group">
+          <div class="text-xl font-bold font-serif mb-1 text-[var(--primary)] group-hover:scale-105 transition-transform">{t.sym}</div>
+          <div class="text-xs font-semibold">{t.label}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Subject Explorer -->
+  <section class="py-10 border-b border-[var(--border)] space-y-5">
+    <div>
+      <h2 class="text-2xl font-bold">Explore {totalModules} Mathematics Modules</h2>
+      <p class="text-sm mt-1" style="color: var(--fg-muted)">Calculator counts are computed directly from the verified tool registry.</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {MODULES.map((m) => {
+        const count = getModuleCount(m.id);
+        return (
+          <a href={`${base}modules/${m.slug}/`} class="surface-card p-5 flex flex-col gap-3 hover:border-[var(--primary)] transition-colors">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base font-serif text-white shrink-0" style={`background:${m.color}`}>
+                {m.symbol}
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded bg-[var(--bg-subtle)]" style="color: var(--fg-muted)">{m.difficulty}</span>
+                <span class="px-2 py-0.5 rounded bg-[var(--primary-soft)] text-[var(--primary)]">{count} {count === 1 ? 'tool' : 'tools'}</span>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-base font-bold">{m.name}</h3>
+              <p class="text-sm mt-1" style="color: var(--fg-muted)">{m.description}</p>
+            </div>
+            <div class="text-xs font-semibold text-[var(--primary)] mt-auto">Open module →</div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Learning Pathways -->
+  <section class="py-10 border-b border-[var(--border)] space-y-5">
+    <h2 class="text-2xl font-bold">Learning Pathways</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {pathways.map((p) => {
+        const mods = MODULES.filter((m) => m.pathway.includes(p.filter));
+        return (
+          <div class="surface-card p-5 space-y-3">
+            <h3 class="text-base font-bold">{p.name}</h3>
+            <p class="text-sm" style="color: var(--fg-muted)">{p.desc}</p>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              {mods.map((m) => (
+                <a href={`${base}modules/${m.slug}/`} class="text-xs px-2 py-1 rounded bg-[var(--bg-subtle)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)] transition-colors">
+                  {m.shortName}
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- Practice & Revision -->
+  <section class="py-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <a href={`${base}formulas/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
+      <div class="text-sm font-bold text-[var(--primary)]">Formula Library</div>
+      <h3 class="text-lg font-bold">Searchable KaTeX Reference Sheets</h3>
+      <p class="text-sm" style="color: var(--fg-muted)">Copy LaTeX, review conditions of applicability, and print clean exam sheets.</p>
+    </a>
+    <a href={`${base}practice/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
+      <div class="text-sm font-bold text-[var(--primary)]">Practice Mode</div>
+      <h3 class="text-lg font-bold">Progressive 4-Step Hints</h3>
+      <p class="text-sm" style="color: var(--fg-muted)">Verified MCQ and numerical questions covering core exam traps and edge cases.</p>
+    </a>
+    <a href={`${base}tables/`} class="surface-card p-6 hover:border-[var(--primary)] transition-colors space-y-2">
+      <div class="text-sm font-bold text-[var(--primary)]">Statistical Tables</div>
+      <h3 class="text-lg font-bold">Z, t, and χ² Reference Tables</h3>
+      <p class="text-sm" style="color: var(--fg-muted)">Computed precisely at build time from our verified special-function implementations.</p>
+    </a>
+  </section>
+</BaseLayout>

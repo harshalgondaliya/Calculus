@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Privacy Policy | MathLab" description="MathLab processes all calculations locally in your browser with zero tracking or third-party data collection." canonicalPath="/privacy/">
+  <article class="max-w-3xl space-y-4">
+    <h1 class="text-3xl font-extrabold">Privacy Policy</h1>
+    <p style="color: var(--fg-muted)">
+      MathLab is a static, local-first web application. Your mathematical expressions, matrices, datasets, quiz attempts, favorites, and theme preference never leave your device.
+    </p>
+    <ul class="list-disc pl-5 space-y-1.5 text-sm" style="color: var(--fg-muted)">
+      <li>No analytics, advertising scripts, cookies, or telemetry are included.</li>
+      <li>Local preferences and practice scores are saved only in browser <code>localStorage</code> and can be exported or erased anytime from the Progress page.</li>
+      <li>Hosted statically via GitHub Pages.</li>
+    </ul>
+  </article>
+</BaseLayout>

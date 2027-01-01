@@ -1,0 +1,140 @@
+---
+import '../styles/global.css';
+import { MobileMenu, SearchPalette, ThemeToggle } from '../components/layout/SiteShellControls';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, canonicalPath, jsonLd } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const site = Astro.site?.toString().replace(/\/$/, '') || 'https://harshalgondaliya.github.io';
+const canonical = canonicalPath
+  ? `${site}${base.replace(/\/$/, '')}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`
+  : `${site}${Astro.url.pathname}`;
+
+const defaultLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'MathLab — Interactive Mathematics Platform',
+  url: `${site}${base}`,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}icons/icon.svg`} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <meta name="theme-color" content="#2563eb" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd || defaultLd)} />
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('mathlab-theme') || 'system';
+          var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/95 backdrop-blur-sm no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <a href={base} class="flex items-center gap-2.5 font-extrabold text-lg tracking-tight shrink-0">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-[var(--primary)] text-white text-base font-serif" aria-hidden="true">∫</span>
+          <span>MathLab</span>
+        </a>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-1">
+          <a href={`${base}calculators/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Calculators</a>
+          <a href={`${base}calculators/graphing-calculator/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Graphing Lab</a>
+          <a href={`${base}formulas/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Formulas</a>
+          <a href={`${base}tables/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Tables</a>
+          <a href={`${base}practice/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Practice</a>
+          <a href={`${base}progress/`} class="px-3 py-1.5 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]">Progress</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <SearchPalette client:idle />
+          <ThemeToggle client:idle />
+          <MobileMenu client:idle />
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--border)] bg-[var(--bg-elevated)] mt-12 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 font-extrabold text-base">
+            <span class="w-6 h-6 rounded flex items-center justify-center bg-[var(--primary)] text-white text-xs font-serif">∫</span>
+            <span>MathLab</span>
+          </div>
+          <p style="color: var(--fg-subtle)">
+            Understand mathematics instead of memorizing formulas. Open, verified, local-first computational mathematics &amp; exam preparation.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <div class="font-semibold">Core Modules</div>
+          <ul class="space-y-1.5" style="color: var(--fg-muted)">
+            <li><a href={`${base}modules/calculus/`} class="hover:text-[var(--primary)]">Calculus</a></li>
+            <li><a href={`${base}modules/linear-algebra/`} class="hover:text-[var(--primary)]">Linear Algebra</a></li>
+            <li><a href={`${base}modules/numerical-methods/`} class="hover:text-[var(--primary)]">Numerical Methods</a></li>
+            <li><a href={`${base}modules/statistics/`} class="hover:text-[var(--primary)]">Statistics &amp; Correlation</a></li>
+            <li><a href={`${base}modules/ai-ml/`} class="hover:text-[var(--primary)]">AI &amp; ML Math</a></li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <div class="font-semibold">Study &amp; Reference</div>
+          <ul class="space-y-1.5" style="color: var(--fg-muted)">
+            <li><a href={`${base}formulas/`} class="hover:text-[var(--primary)]">Formula Library</a></li>
+            <li><a href={`${base}tables/`} class="hover:text-[var(--primary)]">Distribution Tables</a></li>
+            <li><a href={`${base}practice/`} class="hover:text-[var(--primary)]">Practice &amp; Quizzes</a></li>
+            <li><a href={`${base}progress/`} class="hover:text-[var(--primary)]">My Progress</a></li>
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <div class="font-semibold">Project</div>
+          <ul class="space-y-1.5" style="color: var(--fg-muted)">
+            <li><a href={`${base}about/`} class="hover:text-[var(--primary)]">About &amp; Verification</a></li>
+            <li><a href={`${base}accessibility/`} class="hover:text-[var(--primary)]">Accessibility</a></li>
+            <li><a href={`${base}privacy/`} class="hover:text-[var(--primary)]">Privacy Policy</a></li>
+            <li><a href="https://github.com/harshalgondaliya/Calculus" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--primary)]">GitHub Repository ↗</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-[var(--border)] py-4 text-center text-xs" style="color: var(--fg-subtle)">
+        MathLab — Calculus &amp; Computational Mathematics Platform. All calculations run safely in your browser with zero tracking.
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ base }}>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
