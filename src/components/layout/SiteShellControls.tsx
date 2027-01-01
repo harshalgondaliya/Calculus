@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Moon, Search, Sun, Monitor, X, Menu, ArrowRight } from 'lucide-react';
+import { Moon, Search, Sun, Monitor, X, Menu } from 'lucide-react';
 import { CALCULATORS, MODULES } from '@/content/registry';
 import { FORMULAS } from '@/content/formulas';
 import { withBase } from '@/lib/paths';
@@ -36,12 +36,12 @@ export const ThemeToggle: React.FC = () => {
   return (
     <button
       onClick={cycle}
-      className="btn-secondary !px-2 !py-1.5"
+      className="btn-ghost w-9 h-9 p-0"
       aria-label={`Color theme: ${label}. Click to switch.`}
       title={`Theme: ${label}`}
       type="button"
     >
-      {mode === 'light' ? <Sun size={15} /> : mode === 'dark' ? <Moon size={15} /> : <Monitor size={15} />}
+      {mode === 'light' ? <Sun size={17} /> : mode === 'dark' ? <Moon size={17} /> : <Monitor size={17} />}
     </button>
   );
 };
@@ -71,7 +71,7 @@ function normalizeQuery(raw: string): string {
     .replace(/\brk4\b/g, 'rk4');
 }
 
-export const SearchPalette: React.FC = () => {
+export const SearchPalette: React.FC<{ variant?: 'header' | 'inline' }> = ({ variant = 'header' }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIdx, setActiveIdx] = useState(0);
@@ -188,30 +188,45 @@ export const SearchPalette: React.FC = () => {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="btn-secondary !px-2.5 !py-1.5 text-sm"
-        aria-label="Search calculators, subjects, and formulas"
-      >
-        <Search size={14} />
-        <span className="hidden sm:inline text-xs font-medium" style={{ color: 'var(--fg-muted)' }}>Search</span>
-        <kbd className="hidden lg:inline-block ml-1 px-1 py-0.25 text-[10px] font-mono-num rounded border border-[var(--border-strong)]" style={{ color: 'var(--fg-subtle)' }}>
-          Ctrl K
-        </kbd>
-      </button>
+      {variant === 'inline' ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="field-input flex items-center justify-between gap-3 text-left cursor-pointer"
+          style={{ color: 'var(--fg-subtle)' }}
+          aria-label="Search calculators, subjects, and formulas"
+        >
+          <span className="flex items-center gap-2.5 truncate">
+            <Search size={17} className="shrink-0" />
+            <span className="truncate">Search calculators, formulas, or topics…</span>
+          </span>
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-xs rounded border border-[var(--border)] bg-[var(--bg-subtle)] shrink-0">
+            Ctrl K
+          </kbd>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="btn-ghost h-9 px-2.5"
+          aria-label="Search calculators, subjects, and formulas"
+        >
+          <Search size={16} />
+          <span className="hidden sm:inline text-sm">Search</span>
+        </button>
+      )}
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center pt-14 sm:pt-20 px-3 sm:px-4 bg-black/45"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/40"
           role="dialog"
           aria-modal="true"
           aria-label="Search"
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}
         >
-          <div className="surface-card w-full max-w-xl overflow-hidden shadow-lg">
-            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--border)]">
-              <Search size={16} style={{ color: 'var(--fg-subtle)' }} />
+          <div className="dialog-panel w-full max-w-xl overflow-hidden">
+            <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[var(--border)]">
+              <Search size={17} style={{ color: 'var(--fg-subtle)' }} />
               <input
                 ref={inputRef}
                 type="text"
@@ -221,13 +236,13 @@ export const SearchPalette: React.FC = () => {
                   setActiveIdx(0);
                 }}
                 onKeyDown={onInputKey}
-                placeholder="Search Gauss Seidel, Simpson 1/3, RK4, inverse, p-value..."
-                className="w-full bg-transparent text-sm outline-none text-[var(--fg)] placeholder:text-[var(--fg-subtle)]"
+                placeholder="Search e.g. Newton-Raphson, matrix inverse, Simpson 1/3…"
+                className="w-full bg-transparent text-base outline-none text-[var(--fg)] placeholder:text-[var(--fg-subtle)]"
               />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="p-1 rounded hover:bg-[var(--bg-subtle)]"
+                className="btn-ghost w-8 h-8 p-0"
                 aria-label="Close search"
               >
                 <X size={16} />
@@ -242,7 +257,7 @@ export const SearchPalette: React.FC = () => {
               ) : (
                 grouped.map((group) => (
                   <div key={group.category}>
-                    <div className="px-4 py-1.5 text-[11px] font-mono-num uppercase tracking-wider border-b border-[var(--border)] bg-[var(--bg-subtle)]" style={{ color: 'var(--fg-subtle)' }}>
+                    <div className="px-4 py-2 text-xs font-medium bg-[var(--bg-subtle)] border-b border-[var(--border)]" style={{ color: 'var(--fg-subtle)' }}>
                       {group.label}
                     </div>
                     <ul className="divide-y divide-[var(--border)]">
@@ -253,22 +268,18 @@ export const SearchPalette: React.FC = () => {
                           <li key={r.href}>
                             <a
                               href={r.href}
-                              className={`flex items-center justify-between gap-3 px-4 py-2.5 transition-colors ${
-                                idx === activeIdx ? 'bg-[var(--primary-soft)]' : 'hover:bg-[var(--bg-subtle)]'
-                              }`}
+                              className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors"
+                              style={idx === activeIdx ? { backgroundColor: 'var(--primary-soft)' } : undefined}
                             >
                               <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-medium truncate">{r.title}</span>
-                                  <span className="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] shrink-0" style={{ color: 'var(--fg-subtle)' }}>
-                                    {r.tag}
-                                  </span>
-                                </div>
-                                <p className="text-xs truncate mt-0.5" style={{ color: 'var(--fg-subtle)' }}>
+                                <div className="text-sm font-medium truncate" style={{ color: 'var(--fg)' }}>{r.title}</div>
+                                <p className="text-[13px] truncate" style={{ color: 'var(--fg-subtle)' }}>
                                   {r.subtitle}
                                 </p>
                               </div>
-                              <ArrowRight size={13} className="shrink-0 opacity-60" />
+                              <span className="text-xs shrink-0" style={{ color: 'var(--fg-subtle)' }}>
+                                {r.tag}
+                              </span>
                             </a>
                           </li>
                         );
@@ -277,11 +288,6 @@ export const SearchPalette: React.FC = () => {
                   </div>
                 ))
               )}
-            </div>
-
-            <div className="hidden sm:flex items-center justify-between px-4 py-2 text-[11px] border-t border-[var(--border)] bg-[var(--bg-subtle)]" style={{ color: 'var(--fg-subtle)' }}>
-              <span>Use ↑↓ to move, Enter to open</span>
-              <span>Esc to close</span>
             </div>
           </div>
         </div>
@@ -297,14 +303,14 @@ export const MobileMenu: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="btn-secondary !p-1.5"
+        className="btn-ghost w-9 h-9 p-0"
         aria-label="Open navigation menu"
       >
-        <Menu size={17} />
+        <Menu size={18} />
       </button>
       {open && (
         <div
-          className="fixed inset-0 z-50 bg-black/45 flex justify-end"
+          className="fixed inset-0 z-50 bg-black/40 flex justify-end"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
@@ -312,37 +318,37 @@ export const MobileMenu: React.FC = () => {
         >
           <nav className="w-72 max-w-[85vw] h-full bg-[var(--bg-elevated)] border-l border-[var(--border)] p-5 flex flex-col gap-1 overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-2 border-b border-[var(--border)]">
-              <span className="font-serif font-bold text-lg">calculus<span style={{ color: 'var(--accent-2)' }}>.</span></span>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="p-1 rounded hover:bg-[var(--bg-subtle)]">
+              <span className="font-semibold text-base">calculus<span style={{ color: 'var(--primary)' }}>.</span></span>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="btn-ghost w-8 h-8 p-0">
                 <X size={18} />
               </button>
             </div>
             {[
               { label: 'Home', href: withBase('/') },
-              { label: 'All Calculators', href: withBase('/calculators/') },
-              { label: 'Graphing Lab', href: withBase('/calculators/graphing-calculator/') },
-              { label: 'Formula Reference', href: withBase('/formulas/') },
-              { label: 'Distribution Tables', href: withBase('/tables/') },
-              { label: 'Practice & Quiz', href: withBase('/practice/') },
-              { label: 'Saved Progress', href: withBase('/progress/') },
+              { label: 'Calculators', href: withBase('/calculators/') },
+              { label: 'Graphing', href: withBase('/calculators/graphing-calculator/') },
+              { label: 'Formulas', href: withBase('/formulas/') },
+              { label: 'Tables', href: withBase('/tables/') },
+              { label: 'Practice', href: withBase('/practice/') },
+              { label: 'Saved tools', href: withBase('/progress/') },
             ].map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="px-3 py-2 rounded text-sm font-medium hover:bg-[var(--bg-subtle)]"
+                className="px-3 py-2 rounded-md text-sm font-medium hover:bg-[var(--bg-subtle)]"
               >
                 {link.label}
               </a>
             ))}
-            <div className="pt-3 mt-2 border-t border-[var(--border)]">
-              <div className="text-[11px] font-mono-num uppercase tracking-wider mb-1.5 px-3" style={{ color: 'var(--fg-subtle)' }}>
+            <div className="pt-4 mt-2 border-t border-[var(--border)]">
+              <div className="text-xs font-medium mb-2 px-3" style={{ color: 'var(--fg-subtle)' }}>
                 Subjects
               </div>
               {MODULES.map((m) => (
                 <a
                   key={m.id}
                   href={withBase(`/modules/${m.slug}/`)}
-                  className="block px-3 py-1.5 rounded text-sm hover:bg-[var(--bg-subtle)]"
+                  className="block px-3 py-1.5 rounded-md text-sm hover:bg-[var(--bg-subtle)]"
                   style={{ color: 'var(--fg-muted)' }}
                 >
                   {m.shortName}
