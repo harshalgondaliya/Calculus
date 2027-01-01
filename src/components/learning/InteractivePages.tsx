@@ -31,15 +31,15 @@ export const RecentToolsStrip: React.FC = () => {
   if (recents.length === 0 && favs.length === 0) return null;
 
   return (
-    <div className="pt-4 mt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
+    <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px]">
       {favs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono-num uppercase tracking-wider" style={{ color: 'var(--fg-subtle)' }}>Saved:</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span style={{ color: 'var(--fg-subtle)' }}>Saved:</span>
           {favs.map((slug) => {
             const c = CALCULATORS.find((x) => x.slug === slug);
             if (!c) return null;
             return (
-              <a key={slug} href={withBase(`/calculators/${slug}/`)} className="font-medium underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]">
+              <a key={slug} href={withBase(`/calculators/${slug}/`)} className="font-medium text-[var(--fg)] hover:text-[var(--primary)] hover:underline">
                 {c.shortTitle}
               </a>
             );
@@ -47,10 +47,10 @@ export const RecentToolsStrip: React.FC = () => {
         </div>
       )}
       {recents.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono-num uppercase tracking-wider" style={{ color: 'var(--fg-subtle)' }}>Recent:</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span style={{ color: 'var(--fg-subtle)' }}>Recent:</span>
           {recents.map((r) => (
-            <a key={r.slug} href={withBase(`/calculators/${r.slug}/`)} className="underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--primary)]" style={{ color: 'var(--fg-muted)' }}>
+            <a key={r.slug} href={withBase(`/calculators/${r.slug}/`)} className="hover:text-[var(--primary)] hover:underline" style={{ color: 'var(--fg-muted)' }}>
               {r.title}
             </a>
           ))}
