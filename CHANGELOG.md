@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0 — Product Refinement, Original Identity & Dual Deployment (2027-01-01)
+
+### Changed
+- Renamed brand from `MathLab` to **`calculus.`** with a new geometric drafting icon and scientific editorial palette (`#F7F6F2` / `#245B48` / `#B66A36` light, `#141917` / `#8DC8AC` / `#E4A46D` dark).
+- Redesigned header, grouped fuzzy search modal, mobile drawer, homepage (editorial hero + numbered 14-subject index + coursework pathways), and footer.
+- Extracted `StepView.tsx`, added preloaded-example labels and stale-result warnings when calculator inputs change.
+- Improved chart contrast in dark mode, replaced rainbow contour ramp with a botanical-to-copper ramp, added hover coordinate readouts on function plots, and added line legends.
+- Added safe localStorage migration from `mathlab-*` to `calculus-*` plus JSON progress import so data can move between hosts.
+
+### Added
+- Environment-aware dual deployment (`scripts/build-target.mjs`, `scripts/check-dist.mjs`, `src/lib/paths.ts`, `vercel.json`) supporting both GitHub Pages (`/Calculus/`) and Vercel (`/`).
+- Three new verified calculators: **Hypergeometric Distribution**, **Paired Two-Sample t-Test**, and **Chi-Square Test of Independence** (94 → **97** total).
+- Expanded formula library to **45 entries** with examples and common mistakes.
+- Expanded original practice bank from 10 → **30 problems** with topic/difficulty filters, first-attempt scoring, and missed-only review.
+- Added F-distribution critical-value table and reading instructions to `/tables/`.
+- Expanded Vitest suite from 24 → **30 tests** covering parser precedence, new solvers, path normalization, and content integrity.
+
 ## 2.0.0 — Complete Platform Upgrade (2027-01-01)
 
 ### Added

@@ -1,30 +1,41 @@
-# Feature Matrix — Mathematics Platform
+# Feature Matrix — calculus.
 
-Tracks every planned and implemented module, calculator, simulator, and learning capability. Counts on the homepage are derived directly from the live TypeScript registry (`src/content/registry.ts`).
+Tracks implemented modules and calculators from the live registry (`src/content/registry.ts`). Deferred ideas are listed separately so nothing unbuilt is presented as complete.
 
-| # | Module | Legacy Replaced | Key Implemented Capabilities |
-|---|--------|-----------------|------------------------------|
-| 1 | Mathematical Foundations | — | Arithmetic evaluator, Fractions, Percentages, Ratio/Proportion, Scientific notation, Exponents & Logs, Complex numbers, Polynomial ops, Quadratics, AP/GP series, Permutations & Combinations |
-| 2 | Differential Calculus | — | Symbolic AST derivatives (1st–4th order), Product/Quotient/Chain rules, Limits (numeric two-sided), Tangents & Normals, Critical points & extrema, Taylor/Maclaurin series |
-| 3 | Integral Calculus | — | Definite integral (Simpson/adaptive), Supported symbolic antiderivatives (verified by differentiation), Area between curves, Arc length, Volume of revolution |
-| 4 | Multivariable & Vector Calculus | — | Partial derivatives, Gradient & directional derivative, Jacobian, Hessian, 2D double integral, Vector dot/cross/projection/Gram-Schmidt, Divergence & Curl, Vector field plot |
-| 5 | Linear Algebra | Matrix Rank, Gauss Elimination, Gauss-Jordan Linear, Gauss-Jordan Inverse | Matrix add/sub/mul/scalar/transpose, Determinant, Cofactors & Adjugate, Inverse (verified `A·A⁻¹ ≈ I`), Rank (row/col pivoting), REF/RREF, Gaussian Elimination (`n×n`), Gauss-Jordan (Rouché–Capelli), Cramer's rule, LU, QR, Cholesky, Eigenvalues (2×2 exact + Power method), SVD (2×2 exact), Linear independence |
-| 6 | Numerical Methods | Newton Forward/Backward, Newton Divided, Lagrange, Gauss-Jacobi, Gauss-Seidel, Trapezoidal, Simpson 1/3, Simpson 3/8 | Bisection, Regula Falsi, Newton-Raphson, Secant, Fixed-Point, Newton Forward/Backward/Divided, Lagrange, Cubic Spline, Numerical Differentiation, Trapezoidal, Simpson 1/3, Simpson 3/8, Romberg, Gauss-Jacobi, Gauss-Seidel, SOR, Error analysis |
-| 7 | Differential Equations | — | Euler, Modified Euler / Heun (RK2), Classical RK4, Direction/slope field, Exact-vs-numerical error comparator |
-| 8 | Probability | — | Basic/Conditional/Bayes, Total Probability, Bernoulli, Binomial, Poisson, Geometric, Hypergeometric, Uniform, Normal, Exponential, Student's t, Chi-Square, F-distribution (PDF/PMF, CDF, quantiles, shaded regions) |
-| 9 | Statistics | Karl Pearson, Spearman Rank | Descriptive summary (mean/median/mode/weighted/geo/harm, quartiles, IQR, variance/SD, CV, skewness, kurtosis, outliers, histogram, box plot), Covariance, Pearson `r`, Spearman `ρ` (tied ranks), Linear/Polynomial/Exponential regression, Confidence intervals, LLN & CLT simulators |
-| 10 | Hypothesis Testing | — | One/Two-sample Z, Proportion Z, One/Two-sample t, Welch t, Paired t, Chi-Square GoF & Independence, F-test, One-Way ANOVA + Z/t/χ² tables |
-| 11 | Operations Research | — | Graphical LPP (feasible region), Simplex Method (step tableaus), Transportation (NWC, Least Cost, VAM), Hungarian Assignment |
-| 12 | Discrete Mathematics | — | Set ops & Venn, Propositional logic truth tables, Boolean evaluator, Recurrence solver, Graph adjacency + BFS/DFS/Dijkstra/Kruskal |
-| 13 | Transform Methods | — | Laplace transform reference & numeric evaluator, Z-transform reference, Fourier series approximator, DFT/FFT spectrum analyzer |
-| 14 | Mathematics for AI & ML | — | Entropy, Cross-Entropy, Information Gain, KL Divergence, MSE/MAE/Huber, Activations (Sigmoid/Tanh/ReLU/Softmax), Gradient Descent simulator, Logistic Regression, PCA, Markov Chains, Similarity/Distance metrics, Viterbi (HMM) |
-| 15 | Graphing Laboratory | — | Multi-function 2D plotter, Parametric, Polar, Contour/Heatmap (`f(x,y)`) |
+| # | Module | Legacy Replaced | Implemented Calculators | Count |
+|---|--------|-----------------|------------------------|-------|
+| 1 | Mathematical Foundations | — | Expression evaluator, fractions, quadratic solver, AP/GP series, nPr/nCr, complex numbers, GCD/LCM | 7 |
+| 2 | Differential & Integral Calculus | — | Symbolic derivatives (1st–4th), integrals, limits, tangent & normal, Taylor/Maclaurin, area between curves, arc length, volume of revolution | 8 |
+| 3 | Multivariable & Vector Calculus | — | Partial derivatives & gradient (contour heatmap), double integrals | 2 |
+| 4 | Linear Algebra | Rank, Elimination, Gauss-Jordan, Inverse | Matrix arithmetic, determinant, inverse (`A·A⁻¹ ≈ I`), rank, RREF, Gauss-Jordan (Rouché–Capelli), Gaussian elimination, Cramer's rule, LU, QR, Cholesky, eigenvalues/power method, 2×2 SVD, vector ops, linear independence | 15 |
+| 5 | Numerical Methods | Newton Forward/Backward/Divided, Lagrange, Jacobi, Seidel, Trapezoidal, Simpson 1/3 & 3/8 | Bisection, Newton-Raphson, secant, regula falsi, fixed-point, Newton forward, Newton backward, Newton divided difference, Lagrange, cubic spline, finite differences, trapezoidal, Simpson's 1/3, Simpson's 3/8, Romberg, Gauss-Jacobi, Gauss-Seidel, SOR | 18 |
+| 6 | Differential Equations | — | Euler, Heun (RK2), classical RK4 | 3 |
+| 7 | Probability & Distributions | — | Bayes, Bernoulli, binomial, Poisson, geometric, hypergeometric, uniform, normal, exponential, Student's `t`, Chi-Square `χ²`, F-distribution | 12 |
+| 8 | Descriptive & Inferential Statistics | Karl Pearson, Spearman Rank | Descriptive stats, Pearson `r`, Spearman `ρ` (average tied ranks), linear regression, Z/t/proportion CIs | 7 |
+| 9 | Hypothesis Testing | — | One-sample Z, one-sample t, Welch two-sample t, paired t, proportion Z, Chi-Square GoF, Chi-Square independence, F-test variances, one-way ANOVA | 9 |
+| 10 | Operations Research | — | Graphical LPP, simplex (standard max), transportation (NWC & Least Cost) | 4 |
+| 11 | Discrete Mathematics | — | Set operations, propositional logic truth tables, BFS & Dijkstra | 3 |
+| 12 | Transform Methods | — | DFT spectrum analyzer | 1 |
+| 13 | Mathematics for AI & ML | — | Entropy/cross-entropy/KL, activations & softmax, 1D gradient descent, similarity metrics, Markov chains, 2D PCA, regression losses | 7 |
+| 14 | Graphing Laboratory | — | Multi-function 2D plotter with discontinuity splitting and hover coordinates | 1 |
 
-### Platform Capabilities
-- Global search (`Ctrl+K` / `Cmd+K`) with fuzzy matching and spelling aliases
-- Formula library with KaTeX rendering, Copy LaTeX, print view, distribution tables, symbol glossary
-- Practice & Exam Preparation with seeded questions, progressive hints, MCQ/numeric/matrix checking, timed mock exams
-- Local-first progress tracking, saved calculations, favorites, recent history, export/clear
-- Light / dark / system themes, WCAG 2.2 AA focus/keyboard/contrast/reduced-motion support
-- Static SEO, JSON-LD, XML sitemap, `robots.txt`, custom 404, legacy URL redirects
-- PWA manifest, offline support, versioned service worker (`/Calculus/`)
+**Total implemented:** **14 modules, 97 calculators, 45 formulas, 30 original practice questions, 14 legacy redirect stubs.**
+
+## Platform capabilities
+
+- Dual-base static build supporting `/Calculus/` (GitHub Pages) and `/` (Vercel) from one `main` branch
+- Grouped fuzzy search (`Ctrl+K` / `Cmd+K`) with spelling aliases
+- Formula library with examples, common-mistake notes, KaTeX copy, and print layouts
+- Build-time `Z`, `t`, `χ²`, and `F` tables with reading instructions
+- Practice engine with topic/difficulty filters, first-attempt scoring, missed-only review, 4 progressive hints, and worked solutions
+- Local-first progress storage (`calculus-*`) with automatic migration from `mathlab-*` and JSON export/import
+- Host-specific PWA manifest, service worker, `robots.txt`, and offline fallback
+
+## Deferred / not yet implemented
+
+- Big-M and Two-Phase simplex
+- Vogel's Approximation Method, MODI, and Hungarian assignment
+- Hidden Markov Models & Viterbi algorithm
+- Polynomial / multiple linear regression
+- Parametric, polar, and 3D WebGL plotting
+- Web Workers for very large matrix workloads
